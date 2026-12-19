@@ -12,6 +12,8 @@ export const profile = {
 export interface PreviewImage {
     src: string;
     alt: string;
+    /** Shown first, and on the card, while the landing page is in dark mode. */
+    theme?: 'dark';
 }
 
 export interface ProjectPreview {
@@ -60,7 +62,7 @@ export const projects: Project[] = [
             kind: "browser",
             images: [
                 { src: "/projects/dengimi-compare.webp", alt: "Two mouse outlines overlaid from the top and the side on a centimeter grid" },
-                { src: "/projects/dengimi-compare-dark.webp", alt: "The same mouse comparison in the dark theme" },
+                { src: "/projects/dengimi-compare-dark.webp", alt: "The same mouse comparison in the dark theme", theme: "dark" },
                 { src: "/projects/dengimi-similar.webp", alt: "Mice ranked by similarity to the Zowie EC2-C" },
                 { src: "/projects/dengimi-list.webp", alt: "Filterable list of gaming mice with sizes and weights" }
             ]
