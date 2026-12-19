@@ -93,5 +93,6 @@ export function generateSlots(mode: LayoutMode, projects: readonly Project[]): S
 
     const featuredRows = Math.max(1, Math.ceil(featured / 2));
     const featuredHalfH = (featuredRows * (FEATURED_H + GAP) - GAP) / 2;
-    return [...featuredSlots, ...outerRows(compact, featuredHalfH + GAP + COMPACT_H / 2)];
+    const innerHalfH = Math.max(featuredHalfH, PROFILE_HALF_H);
+    return [...featuredSlots, ...outerRows(compact, innerHalfH + GAP + COMPACT_H / 2)];
 }

@@ -41,13 +41,7 @@ export const projects: Project[] = [
         tags: ["Algorithms", "Canvas API", "Optimization"],
         href: "https://github.com/arif-aygun/Logistic-Route-Optimizer",
         liveUrl: "https://tsp.arifaygun.com",
-        category: "Algorithms",
-        preview: {
-            kind: "browser",
-            images: [
-                { src: "/projects/tsp-solver.webp", alt: "Route Optimizer showing a solved route drawn in red across a graph of cities" }
-            ]
-        }
+        category: "Algorithms"
     },
     {
         title: "LetMeClick",
@@ -57,7 +51,7 @@ export const projects: Project[] = [
         category: "Backend"
     },
     {
-        title: "Dengimi",
+        title: "dengimi.com",
         description: "Turkish-language gaming mouse comparison site that overlays mouse shapes at millimeter scale, finds similar models, and compares size, weight, and sensor differences at a glance.",
         tags: ["Astro", "TypeScript", "Cloudflare Pages", "D1"],
         liveUrl: "https://dengimi.com",
@@ -66,6 +60,7 @@ export const projects: Project[] = [
             kind: "browser",
             images: [
                 { src: "/projects/dengimi-compare.webp", alt: "Two mouse outlines overlaid from the top and the side on a centimeter grid" },
+                { src: "/projects/dengimi-compare-dark.webp", alt: "The same mouse comparison in the dark theme" },
                 { src: "/projects/dengimi-similar.webp", alt: "Mice ranked by similarity to the Zowie EC2-C" },
                 { src: "/projects/dengimi-list.webp", alt: "Filterable list of gaming mice with sizes and weights" }
             ]
@@ -117,13 +112,7 @@ export const projects: Project[] = [
         tags: ["Project Lead", "Backend", "dApp"],
         href: "https://github.com/arif-aygun/base-genius",
         liveUrl: "https://base-genius.vercel.app",
-        category: "Web3",
-        preview: {
-            kind: "browser",
-            images: [
-                { src: "/projects/base-genius.webp", alt: "Base Genius weekly quiz start screen" }
-            ]
-        }
+        category: "Web3"
     },
     {
         title: "MES-Chatbot",
