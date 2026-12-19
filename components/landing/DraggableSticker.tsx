@@ -1,19 +1,11 @@
 'use client';
 
 import { AnimatePresence, motion, useMotionValue } from 'framer-motion';
-import { ArrowUpRight, Terminal, Cpu, Braces, Globe, Monitor, Smartphone, Server, Code, Download } from 'lucide-react';
+import { Terminal, Cpu, Braces, Globe, Monitor, Smartphone, Server, Code, Download } from 'lucide-react';
 import { useState, useRef } from 'react';
-
-interface Project {
-    title: string;
-    description: string;
-    tags: string[];
-    status?: string;
-    href?: string;
-    liveUrl?: string;
-    downloadUrl?: string;
-    category: string;
-}
+import type { Project } from '@/data/portfolio';
+import { PreviewThumb } from './PreviewThumb';
+import { FEATURED_W } from './stickerLayout';
 
 interface DraggableStickerProps {
     project: Project;
@@ -22,6 +14,7 @@ interface DraggableStickerProps {
     initialRotate: number;
     zIndex: number;
     onFocus: () => void;
+    onOpenPreview: () => void;
 }
 
 // Visual style definitions per category
@@ -126,7 +119,8 @@ export function DraggableSticker({
     initialY,
     initialRotate,
     zIndex,
-    onFocus
+    onFocus,
+    onOpenPreview
 }: DraggableStickerProps) {
     const [isExpanded, setIsExpanded] = useState(false);
     const isDragging = useRef(false);
@@ -144,12 +138,13 @@ export function DraggableSticker({
             onDragEnd={() => {
                 setTimeout(() => { isDragging.current = false; }, 0);
             }}
-            className={`absolute p-4 ${style.bg} ${style.border} ${style.shape} ${style.width} backdrop-blur-sm transition-[background-color,background-image,border-color,color,box-shadow] duration-300`}
+            className={`absolute p-4 ${style.bg} ${style.border} ${style.shape} ${project.preview ? '' : style.width} backdrop-blur-sm transition-[background-color,background-image,border-color,color,box-shadow] duration-300`}
             style={{
                 x,
                 y,
                 touchAction: 'none',
                 zIndex,
+                width: project.preview ? FEATURED_W : undefined,
                 boxShadow: 'var(--sticker-shadow)'
             }}
             initial={{
@@ -165,7 +160,10 @@ export function DraggableSticker({
             whileDrag={{ scale: 1.08, cursor: 'grabbing', userSelect: 'none' }}
             onClick={() => {
                 onFocus();
-                if (!isDragging.current) {
+                if (isDragging.current) return;
+                if (project.preview) {
+                    onOpenPreview();
+                } else {
                     setIsExpanded(!isExpanded);
                 }
             }}
@@ -217,6 +215,17 @@ export function DraggableSticker({
                     )}
                 </div>
             </div>
+
+            {/* Click bubbles to the card, which tells a click from a drag */}
+            {project.preview && (
+                <button
+                    type="button"
+                    aria-label={`Open ${project.title} preview`}
+                    className="mb-3 block w-full cursor-[inherit] rounded-lg"
+                >
+                    <PreviewThumb preview={project.preview} />
+                </button>
+            )}
 
             {/* Title */}
             <h3 className={`text-lg font-bold font-space-grotesk ${style.textColor} mb-1 leading-tight pointer-events-none`}>

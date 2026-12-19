@@ -9,14 +9,45 @@ export const profile = {
     }
 };
 
-export const projects = [
+export interface PreviewImage {
+    src: string;
+    alt: string;
+}
+
+export interface ProjectPreview {
+    kind: 'browser' | 'phone';
+    images: PreviewImage[];
+}
+
+export interface Project {
+    title: string;
+    description: string;
+    tags: string[];
+    category: string;
+    status?: string;
+    href?: string;
+    liveUrl?: string;
+    /** Public product page for something that is not launched yet. */
+    siteUrl?: string;
+    downloadUrl?: string;
+    /** Projects with a preview are featured on the landing page. */
+    preview?: ProjectPreview;
+}
+
+export const projects: Project[] = [
     {
         title: "TSP Solver",
         description: "Interactive visualization of Traveling Salesman Problem using Graph Theory, Heuristics and Canvas API.",
         tags: ["Algorithms", "Canvas API", "Optimization"],
         href: "https://github.com/arif-aygun/Logistic-Route-Optimizer",
         liveUrl: "https://tsp.arifaygun.com",
-        category: "Algorithms"
+        category: "Algorithms",
+        preview: {
+            kind: "browser",
+            images: [
+                { src: "/projects/tsp-solver.webp", alt: "Route Optimizer showing a solved route drawn in red across a graph of cities" }
+            ]
+        }
     },
     {
         title: "LetMeClick",
@@ -30,7 +61,15 @@ export const projects = [
         description: "Turkish-language gaming mouse comparison site that overlays mouse shapes at millimeter scale, finds similar models, and compares size, weight, and sensor differences at a glance.",
         tags: ["Astro", "TypeScript", "Cloudflare Pages", "D1"],
         liveUrl: "https://dengimi.com",
-        category: "Full Stack"
+        category: "Full Stack",
+        preview: {
+            kind: "browser",
+            images: [
+                { src: "/projects/dengimi-compare.webp", alt: "Two mouse outlines overlaid from the top and the side on a centimeter grid" },
+                { src: "/projects/dengimi-similar.webp", alt: "Mice ranked by similarity to the Zowie EC2-C" },
+                { src: "/projects/dengimi-list.webp", alt: "Filterable list of gaming mice with sizes and weights" }
+            ]
+        }
     },
     {
         title: "Rise App",
@@ -44,7 +83,17 @@ export const projects = [
         description: "Mobile app that turns coffee reels into structured brew recipes with ingredients, ordered steps, and timers using a multi-provider AI extraction pipeline with source-language output and on-demand translation.",
         tags: ["React Native", "Expo", "Node.js", "Express", "Prisma"],
         status: "In Active Development (Pre-launch)",
-        category: "Mobile"
+        category: "Mobile",
+        siteUrl: "https://moondayapps.com/crema/",
+        preview: {
+            kind: "phone",
+            images: [
+                { src: "/projects/crema-home.webp", alt: "Crema home screen listing recipes that are ready to brew" },
+                { src: "/projects/crema-brew.webp", alt: "Crema brewing screen with a countdown timer" },
+                { src: "/projects/crema-import.webp", alt: "Crema importing a recipe from a video link" },
+                { src: "/projects/crema-recipe.webp", alt: "Crema recipe screen with ordered instructions" }
+            ]
+        }
     },
     {
         title: "Enterprise Inventory System",
@@ -68,7 +117,13 @@ export const projects = [
         tags: ["Project Lead", "Backend", "dApp"],
         href: "https://github.com/arif-aygun/base-genius",
         liveUrl: "https://base-genius.vercel.app",
-        category: "Web3"
+        category: "Web3",
+        preview: {
+            kind: "browser",
+            images: [
+                { src: "/projects/base-genius.webp", alt: "Base Genius weekly quiz start screen" }
+            ]
+        }
     },
     {
         title: "MES-Chatbot",
