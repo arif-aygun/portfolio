@@ -26,6 +26,13 @@ export const projects = [
         category: "Backend"
     },
     {
+        title: "Dengimi",
+        description: "Turkish-language gaming mouse comparison site that overlays mouse shapes at millimeter scale, finds similar models, and compares size, weight, and sensor differences at a glance.",
+        tags: ["Astro", "TypeScript", "Cloudflare Pages", "D1"],
+        liveUrl: "https://dengimi.com",
+        category: "Full Stack"
+    },
+    {
         title: "Rise App",
         description: "Private mobile social app in active development, focused on meaningful daily connection rituals and a calm, intentional user experience.",
         tags: ["React Native", "Expo", "TypeScript", "Fastify", "Supabase"],
