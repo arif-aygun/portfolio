@@ -1,6 +1,6 @@
 import type { Project } from '@/data/portfolio';
 
-export type LayoutMode = 'mobile' | 'rows' | 'columns';
+export type LayoutMode = 'mobile' | 'rows' | 'scatter';
 
 export interface Slot { x: number; y: number; r: number }
 
@@ -18,13 +18,28 @@ export const PROFILE_HALF_H = 160;
 
 const GAP = 24;
 const MOBILE_START_Y = PROFILE_HALF_H + 134; // leaves room for the "Projects" label
-const COLUMNS_MIN_WIDTH = 1500;
+const SCATTER_MIN_WIDTH = 1536;
 const MOBILE_MAX_WIDTH = 768;
 const JITTER = 8;
 
+// Hand-placed ring around the profile and the two featured cards, in project
+// order. Spans 1500px, so it fits from SCATTER_MIN_WIDTH up.
+const SCATTER_SLOTS: readonly Slot[] = [
+    { x: -196, y: -310, r: -1.5 }, // top center
+    { x: 172, y: -294, r: 2 },     // top right
+    { x: -550, y: -271, r: -2.5 }, // top left
+    { x: 494, y: -153, r: 2 },     // right, upper
+    { x: -750, y: -37, r: -2 },    // left, upper
+    { x: 499, y: 130, r: 2 },      // right, lower
+    { x: -714, y: 160, r: -1.5 },  // left, lower
+    { x: 153, y: 217, r: 2 },      // bottom right
+    { x: -268, y: 214, r: -1 },    // bottom left
+];
+const SCATTER_MAX_FEATURED = 2;
+
 export function getLayoutMode(viewportWidth: number): LayoutMode {
     if (viewportWidth < MOBILE_MAX_WIDTH) return 'mobile';
-    return viewportWidth >= COLUMNS_MIN_WIDTH ? 'columns' : 'rows';
+    return viewportWidth >= SCATTER_MIN_WIDTH ? 'scatter' : 'rows';
 }
 
 const jitter = () => (Math.random() - 0.5) * 2 * JITTER;
@@ -86,9 +101,11 @@ export function generateSlots(mode: LayoutMode, projects: readonly Project[]): S
 
     const featuredCenterX = PROFILE_HALF_W + GAP + FEATURED_W / 2;
     const featuredSlots = sideColumns(featured, featuredCenterX, FEATURED_W, FEATURED_H);
-    if (mode === 'columns') {
-        const compactCenterX = featuredCenterX + FEATURED_W / 2 + GAP + COMPACT_W / 2;
-        return [...featuredSlots, ...sideColumns(compact, compactCenterX, COMPACT_W, COMPACT_H)];
+    // With more projects than hand-placed slots, fall through to the rows.
+    if (mode === 'scatter' && featured <= SCATTER_MAX_FEATURED && compact <= SCATTER_SLOTS.length) {
+        const compactSlots = SCATTER_SLOTS.slice(0, compact)
+            .map(slot => ({ ...slot, x: slot.x + jitter(), y: slot.y + jitter() }));
+        return [...featuredSlots, ...compactSlots];
     }
 
     const featuredRows = Math.max(1, Math.ceil(featured / 2));
