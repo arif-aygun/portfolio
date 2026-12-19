@@ -22,28 +22,17 @@ export function PreviewThumb({ preview }: { preview: ProjectPreview }) {
         );
     }
 
-    // Both variants are rendered and CSS picks one, so the theme toggle needs no state
-    // here. A lazy image with display: none is not downloaded.
-    const light = preview.images.find(image => image.theme !== 'dark') ?? preview.images[0];
-    const dark = preview.images.find(image => image.theme === 'dark');
-    const variants = dark
-        ? [{ src: light.src, visibility: 'in-[main[data-theme=dark]]:hidden' }, { src: dark.src, visibility: 'in-[main[data-theme=light]]:hidden' }]
-        : [{ src: light.src, visibility: '' }];
-
     return (
         <span className="block aspect-[16/10] w-full overflow-hidden rounded-lg border border-black/10">
-            {variants.map(({ src, visibility }) => (
-                <Image
-                    key={src}
-                    src={src}
-                    alt=""
-                    width={1600}
-                    height={1000}
-                    sizes="344px"
-                    draggable={false}
-                    className={`h-full w-full object-cover ${visibility}`}
-                />
-            ))}
+            <Image
+                src={preview.images[0].src}
+                alt=""
+                width={1600}
+                height={1000}
+                sizes="344px"
+                draggable={false}
+                className="h-full w-full object-cover"
+            />
         </span>
     );
 }

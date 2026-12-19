@@ -80,9 +80,9 @@ export function ProjectDialog({ project, preview, onClose }: ProjectDialogProps)
                             width={isPhone ? 1080 : 1600}
                             height={isPhone ? 2190 : 1000}
                             sizes={isPhone ? '300px' : '(max-width: 1024px) 94vw, 912px'}
-                            className={`${image.theme === 'dark' ? 'in-[main[data-theme=dark]]:order-first' : ''} ${isPhone
+                            className={isPhone
                                 ? 'h-[min(56dvh,34rem)] w-auto shrink-0 snap-start rounded-3xl border-4 border-black/80'
-                                : 'h-auto w-full shrink-0 snap-start self-start rounded-lg border border-[var(--lp-card-border)]'}`}
+                                : 'h-auto w-full shrink-0 snap-start self-start rounded-lg border border-[var(--lp-card-border)]'}
                         />
                     ))}
                 </div>
