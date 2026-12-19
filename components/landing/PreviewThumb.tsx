@@ -13,7 +13,7 @@ export function PreviewThumb({ preview }: { preview: ProjectPreview }) {
                         alt=""
                         width={1080}
                         height={2190}
-                        sizes="100px"
+                        sizes="130px"
                         draggable={false}
                         className="h-auto w-[38%] self-start rounded-xl border-2 border-black/70"
                     />
@@ -29,7 +29,7 @@ export function PreviewThumb({ preview }: { preview: ProjectPreview }) {
                 alt=""
                 width={1600}
                 height={1000}
-                sizes="264px"
+                sizes="344px"
                 draggable={false}
                 className="h-full w-full object-cover"
             />

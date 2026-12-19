@@ -7,6 +7,7 @@ export interface Slot { x: number; y: number; r: number }
 // Nominal card sizes. Cards with a preview are featured next to the profile;
 // the rest stay compact and sit on the outside.
 export const FEATURED_W = 264;
+export const FEATURED_EXPANDED_W = 344;
 const FEATURED_H = 248;
 const COMPACT_W = 256; // widest compact style (w-64)
 const COMPACT_H = 124;

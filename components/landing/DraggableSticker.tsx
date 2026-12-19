@@ -1,11 +1,11 @@
 'use client';
 
 import { AnimatePresence, motion, useMotionValue } from 'framer-motion';
-import { Terminal, Cpu, Braces, Globe, Monitor, Smartphone, Server, Code, Download } from 'lucide-react';
+import { Terminal, Cpu, Braces, Globe, Monitor, Smartphone, Server, Code, Download, Maximize2 } from 'lucide-react';
 import { useState, useRef } from 'react';
 import type { Project } from '@/data/portfolio';
 import { PreviewThumb } from './PreviewThumb';
-import { FEATURED_W } from './stickerLayout';
+import { FEATURED_EXPANDED_W, FEATURED_W } from './stickerLayout';
 
 interface DraggableStickerProps {
     project: Project;
@@ -111,6 +111,11 @@ const COLLAPSE_TRANSITION = {
     opacity: { duration: 0.12, ease: 'easeIn' as const },
 };
 
+// Featured cards also widen, evenly to both sides.
+const FEATURED_COLLAPSED = { width: FEATURED_W, marginLeft: 0 };
+const FEATURED_EXPANDED = { width: FEATURED_EXPANDED_W, marginLeft: (FEATURED_W - FEATURED_EXPANDED_W) / 2 };
+const WIDTH_TRANSITION = { duration: 0.22, ease: [0.16, 1, 0.3, 1] as const };
+
 const DEFAULT_STYLE = STICKER_STYLES['Desktop'];
 
 export function DraggableSticker({
@@ -144,26 +149,25 @@ export function DraggableSticker({
                 y,
                 touchAction: 'none',
                 zIndex,
-                width: project.preview ? FEATURED_W : undefined,
                 boxShadow: 'var(--sticker-shadow)'
             }}
             initial={{
                 rotate: initialRotate,
                 scale: 0.8,
-                opacity: 0
+                opacity: 0,
+                ...(project.preview && FEATURED_COLLAPSED),
             }}
             animate={{
-                scale: isExpanded ? 1.08 : 1,
+                scale: isExpanded && !project.preview ? 1.08 : 1,
                 opacity: 1,
+                ...(project.preview && (isExpanded ? FEATURED_EXPANDED : FEATURED_COLLAPSED)),
             }}
-            whileHover={{ scale: isExpanded ? 1.12 : 1.04, cursor: 'grab' }}
+            transition={{ width: WIDTH_TRANSITION, marginLeft: WIDTH_TRANSITION }}
+            whileHover={{ scale: isExpanded ? (project.preview ? 1.02 : 1.12) : 1.04, cursor: 'grab' }}
             whileDrag={{ scale: 1.08, cursor: 'grabbing', userSelect: 'none' }}
             onClick={() => {
                 onFocus();
-                if (isDragging.current) return;
-                if (project.preview) {
-                    onOpenPreview();
-                } else {
+                if (!isDragging.current) {
                     setIsExpanded(!isExpanded);
                 }
             }}
@@ -216,14 +220,26 @@ export function DraggableSticker({
                 </div>
             </div>
 
-            {/* Click bubbles to the card, which tells a click from a drag */}
+            {/* Collapsed: the click bubbles and expands the card like any other.
+                Expanded: the image opens the gallery. */}
             {project.preview && (
                 <button
                     type="button"
-                    aria-label={`Open ${project.title} preview`}
-                    className="mb-3 block w-full cursor-[inherit] rounded-lg"
+                    aria-label={isExpanded ? `Open ${project.title} gallery` : `Show ${project.title} details`}
+                    className={`relative mb-3 block w-full rounded-lg ${isExpanded ? 'cursor-zoom-in' : 'cursor-[inherit]'}`}
+                    onClick={(e) => {
+                        if (!isExpanded) return;
+                        e.stopPropagation();
+                        onFocus();
+                        if (!isDragging.current) onOpenPreview();
+                    }}
                 >
                     <PreviewThumb preview={project.preview} />
+                    {isExpanded && (
+                        <span className="absolute bottom-2 right-2 rounded-md bg-black/70 p-1.5 text-white">
+                            <Maximize2 size={14} />
+                        </span>
+                    )}
                 </button>
             )}
 
