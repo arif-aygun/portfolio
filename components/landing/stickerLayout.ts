@@ -1,0 +1,98 @@
+import type { Project } from '@/data/portfolio';
+
+export type LayoutMode = 'mobile' | 'rows' | 'columns';
+
+export interface Slot { x: number; y: number; r: number }
+
+// Nominal card sizes. Cards with a preview are featured next to the profile;
+// the rest stay compact and sit on the outside.
+export const FEATURED_W = 264;
+export const FEATURED_EXPANDED_W = 344;
+const FEATURED_H = 248;
+const COMPACT_W = 256; // widest compact style (w-64)
+const COMPACT_H = 124;
+
+// Half of the space reserved for the profile card at the origin.
+const PROFILE_HALF_W = 170;
+export const PROFILE_HALF_H = 160;
+
+const GAP = 24;
+const MOBILE_START_Y = PROFILE_HALF_H + 134; // leaves room for the "Projects" label
+const COLUMNS_MIN_WIDTH = 1500;
+const MOBILE_MAX_WIDTH = 768;
+const JITTER = 8;
+
+export function getLayoutMode(viewportWidth: number): LayoutMode {
+    if (viewportWidth < MOBILE_MAX_WIDTH) return 'mobile';
+    return viewportWidth >= COLUMNS_MIN_WIDTH ? 'columns' : 'rows';
+}
+
+const jitter = () => (Math.random() - 0.5) * 2 * JITTER;
+const tilt = (index: number, max: number) => (index % 2 === 0 ? -1 : 1) * (1 + Math.random() * (max - 1));
+
+/** Offset of item `i` when `count` items are centered on zero. */
+const centered = (i: number, count: number, step: number) => (i - (count - 1) / 2) * step;
+
+/** Alternate items between two sides and center each side's stack vertically. */
+function sideColumns(count: number, centerX: number, w: number, h: number): Slot[] {
+    return Array.from({ length: count }, (_, i) => {
+        const isLeft = i % 2 === 0;
+        const perSide = isLeft ? Math.ceil(count / 2) : Math.floor(count / 2);
+        return {
+            x: (isLeft ? -centerX : centerX) - w / 2 + jitter(),
+            y: centered(Math.floor(i / 2), perSide, h + GAP) - h / 2 + jitter(),
+            r: tilt(i, 2.5),
+        };
+    });
+}
+
+/** Alternate items between a row above and a row below the featured cards. */
+function outerRows(count: number, centerY: number): Slot[] {
+    return Array.from({ length: count }, (_, i) => {
+        const isTop = i % 2 === 0;
+        const perRow = isTop ? Math.ceil(count / 2) : Math.floor(count / 2);
+        return {
+            x: centered(Math.floor(i / 2), perRow, COMPACT_W + GAP) - COMPACT_W / 2 + jitter(),
+            y: (isTop ? -centerY : centerY) - COMPACT_H / 2 + jitter(),
+            r: tilt(i, 2.5),
+        };
+    });
+}
+
+function mobileColumn(featured: number, compact: number): Slot[] {
+    const compactStart = MOBILE_START_Y + featured * (FEATURED_H + GAP);
+    return Array.from({ length: featured + compact }, (_, i) => {
+        const isFeatured = i < featured;
+        return {
+            x: -(isFeatured ? FEATURED_W : COMPACT_W) / 2,
+            y: isFeatured
+                ? MOBILE_START_Y + i * (FEATURED_H + GAP)
+                : compactStart + (i - featured) * (COMPACT_H + GAP),
+            r: tilt(i, 2),
+        };
+    });
+}
+
+/** Featured projects first, so slots and DOM order follow importance. */
+export function orderProjects(projects: readonly Project[]): Project[] {
+    return [...projects.filter(p => p.preview), ...projects.filter(p => !p.preview)];
+}
+
+/** Slots (top-left corner, relative to the profile) for `orderProjects` output. */
+export function generateSlots(mode: LayoutMode, projects: readonly Project[]): Slot[] {
+    const featured = projects.filter(p => p.preview).length;
+    const compact = projects.length - featured;
+    if (mode === 'mobile') return mobileColumn(featured, compact);
+
+    const featuredCenterX = PROFILE_HALF_W + GAP + FEATURED_W / 2;
+    const featuredSlots = sideColumns(featured, featuredCenterX, FEATURED_W, FEATURED_H);
+    if (mode === 'columns') {
+        const compactCenterX = featuredCenterX + FEATURED_W / 2 + GAP + COMPACT_W / 2;
+        return [...featuredSlots, ...sideColumns(compact, compactCenterX, COMPACT_W, COMPACT_H)];
+    }
+
+    const featuredRows = Math.max(1, Math.ceil(featured / 2));
+    const featuredHalfH = (featuredRows * (FEATURED_H + GAP) - GAP) / 2;
+    const innerHalfH = Math.max(featuredHalfH, PROFILE_HALF_H);
+    return [...featuredSlots, ...outerRows(compact, innerHalfH + GAP + COMPACT_H / 2)];
+}

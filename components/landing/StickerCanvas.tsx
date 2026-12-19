@@ -3,134 +3,16 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { DraggableSticker } from './DraggableSticker';
 import { ProfileCard } from './ProfileStack';
-import { projects } from '@/data/portfolio';
+import { ProjectDialog } from './ProjectDialog';
+import { generateSlots, getLayoutMode, orderProjects, PROFILE_HALF_H, type LayoutMode, type Slot } from './stickerLayout';
+import { projects, type Project } from '@/data/portfolio';
 
-// Approximate sticker dimensions for collision detection
-const STICKER_W = 240;
-const STICKER_H = 120;
-const COLLISION_PAD = 20; // extra breathing room between items
-
-// Center profile card bounding box (vertical/phone shape)
-const PROFILE_W = 300;
-const PROFILE_H = 320;
-
-interface Rect { x: number; y: number; w: number; h: number }
-
-function rectsOverlap(a: Rect, b: Rect): boolean {
-    return (
-        a.x < b.x + b.w + COLLISION_PAD &&
-        a.x + a.w + COLLISION_PAD > b.x &&
-        a.y < b.y + b.h + COLLISION_PAD &&
-        a.y + a.h + COLLISION_PAD > b.y
-    );
-}
-
-// Generate positions with collision avoidance
-function generateSlots(count: number) {
-    const safeX = 170;
-    const safeY = 190;
-    const orbitX = 360;
-    const orbitY = 280;
-    const MAX_RETRIES = 50;
-
-    // Reserve the center profile card area
-    const placed: Rect[] = [{
-        x: -PROFILE_W / 2, y: -PROFILE_H / 2,
-        w: PROFILE_W, h: PROFILE_H
-    }];
-
-    const slots: { x: number; y: number; r: number }[] = [];
-
-    for (let i = 0; i < count; i++) {
-        const baseAngle = (i / count) * 2 * Math.PI - Math.PI * 0.75;
-        let bestSlot = { x: 0, y: 0, r: 0 };
-        let found = false;
-
-        for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
-            // Jitter angle within the sector
-            const angleJitter = (Math.random() - 0.5) * 0.5;
-            const angle = baseAngle + angleJitter;
-
-            // Vary distance within the ring, and grow the ring itself on retries
-            // so crowded sectors can escape outward instead of hitting the fallback.
-            const t = 0.4 + Math.random() * 0.6;
-            const expand = 1 + (attempt / MAX_RETRIES) * 0.6;
-            const rx = (safeX + (orbitX - safeX) * t) * expand;
-            const ry = (safeY + (orbitY - safeY) * t) * expand;
-
-            const cx = Math.cos(angle) * rx;
-            const cy = Math.sin(angle) * ry;
-
-            // Sticker rect (top-left corner)
-            const rect: Rect = {
-                x: cx - STICKER_W / 2,
-                y: cy - STICKER_H / 2,
-                w: STICKER_W,
-                h: STICKER_H
-            };
-
-            // Check overlap with all placed items
-            const collides = placed.some(p => rectsOverlap(rect, p));
-
-            if (!collides) {
-                bestSlot = {
-                    x: rect.x,
-                    y: rect.y,
-                    r: (Math.random() > 0.5 ? 1 : -1) * (2 + Math.random() * 5)
-                };
-                placed.push(rect);
-                found = true;
-                break;
-            }
-        }
-
-        // Fallback: the ring cannot fit every card without overlap, so a crowded
-        // sector may exhaust its retries. Keep this randomized — a deterministic
-        // fallback pins the card to an identical spot on every load.
-        if (!found) {
-            const angle = baseAngle + (Math.random() - 0.5) * 0.4;
-            const band = 1.15 + Math.random() * 0.25;
-            const cx = Math.cos(angle) * orbitX * band;
-            const cy = Math.sin(angle) * orbitY * band;
-            bestSlot = {
-                x: cx - STICKER_W / 2,
-                y: cy - STICKER_H / 2,
-                r: (Math.random() > 0.5 ? 1 : -1) * (2 + Math.random() * 5)
-            };
-            placed.push({
-                x: cx - STICKER_W / 2,
-                y: cy - STICKER_H / 2,
-                w: STICKER_W,
-                h: STICKER_H
-            });
-        }
-
-        slots.push(bestSlot);
-    }
-
-    return slots;
-}
-
-// Mobile layout: vertical column centered below profile card
-const MOBILE_GAP = 24;
-function generateMobileSlots(count: number) {
-    const slots: { x: number; y: number; r: number }[] = [];
-    const startY = PROFILE_H / 2 + MOBILE_GAP + 110; // Increased space for larger, spaced-out label
-    for (let i = 0; i < count; i++) {
-        slots.push({
-            x: -STICKER_W / 2,
-            y: startY + i * (STICKER_H + MOBILE_GAP),
-            r: (i % 2 === 0 ? -1 : 1) * (1 + Math.random() * 2),
-        });
-    }
-    return slots;
-}
+const orderedProjects = orderProjects(projects);
 
 export function StickerCanvas() {
     const [stickerZIndexes, setStickerZIndexes] = useState<number[]>(new Array(projects.length).fill(20));
-    const [mounted, setMounted] = useState(false);
-    const [isMobile, setIsMobile] = useState(false);
-    const [slots, setSlots] = useState<{ x: number; y: number; r: number }[]>([]);
+    const [layout, setLayout] = useState<{ mode: LayoutMode; slots: Slot[] } | null>(null);
+    const [openProject, setOpenProject] = useState<Project | null>(null);
     const [hasInteracted, setHasInteracted] = useState(false);
 
     const [scale, setScale] = useState(1);
@@ -149,24 +31,17 @@ export function StickerCanvas() {
     const pinchStartCenter = useRef({ x: 0, y: 0 }); // Screen coordinates of midpoint
 
     useEffect(() => {
-        setMounted(true);
-        const checkMobile = () => {
-            const mobile = window.innerWidth < 768;
-            setIsMobile(mobile);
-            // Generate slots based on correct viewport immediately
-            setSlots(mobile ? generateMobileSlots(projects.length) : generateSlots(projects.length));
+        // Keep the current slots while the mode is unchanged, so resizing does not
+        // throw away cards the visitor has moved.
+        const updateLayout = () => {
+            const mode = getLayoutMode(window.innerWidth);
+            setLayout(prev => prev?.mode === mode ? prev : { mode, slots: generateSlots(mode, orderedProjects) });
         };
 
-        checkMobile();
-        window.addEventListener('resize', checkMobile);
-        return () => window.removeEventListener('resize', checkMobile);
+        updateLayout();
+        window.addEventListener('resize', updateLayout);
+        return () => window.removeEventListener('resize', updateLayout);
     }, []);
-
-    // Recalculate slots if isMobile changes after initial mount
-    useEffect(() => {
-        if (!mounted) return;
-        setSlots(isMobile ? generateMobileSlots(projects.length) : generateSlots(projects.length));
-    }, [isMobile, mounted]);
 
     const handleMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
         // Pan on any click that's NOT on a sticker or the profile card
@@ -306,7 +181,7 @@ export function StickerCanvas() {
         });
     };
 
-    if (!mounted) {
+    if (!layout) {
         return (
             <div className="relative w-full h-[100dvh] overflow-hidden bg-[var(--lp-bg)] transition-colors duration-300">
                 <div
@@ -322,7 +197,10 @@ export function StickerCanvas() {
         );
     }
 
+    const isMobile = layout.mode === 'mobile';
+
     return (
+        <>
         <div
             className="relative w-full h-[100dvh] overflow-hidden bg-[var(--lp-bg)] transition-colors duration-300"
             onMouseDown={handleMouseDown}
@@ -368,7 +246,7 @@ export function StickerCanvas() {
                     <div
                         className="absolute text-center pointer-events-none"
                         style={{
-                            top: PROFILE_H / 2 + 90, // Closer to projects, further from profile
+                            top: PROFILE_HALF_H + 90, // Closer to projects, further from profile
                             left: 0,
                             width: '100%',
                             zIndex: 5,
@@ -385,13 +263,13 @@ export function StickerCanvas() {
                 )}
 
                 {/* Stickers */}
-                {projects.map((project, index) => {
-                    const slot = slots[index];
+                {orderedProjects.map((project, index) => {
+                    const slot = layout.slots[index];
                     if (!slot) return null; // Safety check
 
                     return (
                         <div
-                            key={index}
+                            key={`${layout.mode}-${project.title}`}
                             className="absolute"
                             style={{
                                 left: 0,
@@ -406,6 +284,7 @@ export function StickerCanvas() {
                                 initialRotate={slot.r}
                                 zIndex={stickerZIndexes[index]}
                                 onFocus={() => bringToFront(index)}
+                                onOpenPreview={() => setOpenProject(project)}
                             />
                         </div>
                     );
@@ -423,5 +302,14 @@ export function StickerCanvas() {
                 </div>
             </div>
         </div>
+
+            {openProject?.preview && (
+                <ProjectDialog
+                    project={openProject}
+                    preview={openProject.preview}
+                    onClose={() => setOpenProject(null)}
+                />
+            )}
+        </>
     );
 }
