@@ -25,6 +25,8 @@ export interface Project {
     tags: string[];
     category: string;
     status?: string;
+    /** Short release stage shown in the card corner, e.g. "BETA". */
+    badge?: string;
     href?: string;
     liveUrl?: string;
     /** Public product page for something that is not launched yet. */
@@ -77,7 +79,8 @@ export const projects: Project[] = [
         title: "Crema App",
         description: "Mobile app that turns coffee reels into structured brew recipes with ingredients, ordered steps, and timers using a multi-provider AI extraction pipeline with source-language output and on-demand translation.",
         tags: ["React Native", "Expo", "Node.js", "Express", "Prisma"],
-        status: "In Active Development (Pre-launch)",
+        status: "In Closed Beta (Android)",
+        badge: "BETA",
         category: "Mobile",
         siteUrl: "https://moondayapps.com/crema/",
         preview: {

@@ -182,6 +182,12 @@ export function DraggableSticker({
                     </span>
                 </div>
                 <div className="flex items-center gap-2">
+                    {project.badge && (
+                        <span className="flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                            <span className={`text-[9px] font-bold ${style.accent} opacity-50`}>{project.badge}</span>
+                        </span>
+                    )}
                     {project.liveUrl && (
                         <a
                             href={project.liveUrl}
