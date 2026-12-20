@@ -49,7 +49,6 @@ export const projects: Project[] = [
         title: "LetMeClick",
         description: "Clicker arcade platform on Sui blockchain with zkLogin authentication, XP progression, quests, and on-chain badge rewards.",
         tags: ["Backend", "TypeScript", "Docker", "Sui Move"],
-        liveUrl: "https://letmeclick.io",
         category: "Backend"
     },
     {
