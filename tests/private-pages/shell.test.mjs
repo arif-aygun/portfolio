@@ -15,7 +15,7 @@ before(async () => {
 });
 
 /** Kabuğun script'ini sahte tarayıcı global'leriyle çalıştırır. */
-function runShell(source, { hash = '', storage = new Map(), storageThrows = false } = {}) {
+function runShell(source, { hash = '', storage = new Map(), storageThrows = false, readyState = 'complete' } = {}) {
   const guard = () => { if (storageThrows) throw new Error('SecurityError'); };
   const calls = [];
   const lock = { hidden: false };
@@ -27,6 +27,7 @@ function runShell(source, { hash = '', storage = new Map(), storageThrows = fals
   };
   vm.runInNewContext(source.match(/<script>([\s\S]*)<\/script>/)[1], {
     document: {
+      readyState,
       getElementById: () => lock,
       open: () => calls.push('open'),
       write: (text) => calls.push(text),
@@ -44,6 +45,9 @@ function runShell(source, { hash = '', storage = new Map(), storageThrows = fals
     calls, storage, lock,
     opened: () => settled(() => calls.includes('close')),
     locked: () => settled(() => !lock.hidden),
+    finishParsing: () => listeners.DOMContentLoaded(),
+    waitFor: settled,
+    listeners,
     changeHash: (next) => { location.hash = next; listeners.hashchange(); },
   };
 }
@@ -56,6 +60,16 @@ test('hash anahtarıyla açılır ve anahtarı saklar', async () => {
   await run.opened();
   assert.deepEqual(run.calls, openedCalls);
   assert.equal(run.storage.get(storageKey), key);
+});
+
+// Chromium, sayfa ayrıştırılırken çağrılan document.open()'ı yok sayar; rehber kilit sayfasının içine yazılır.
+test('sayfa ayrıştırılırken yazmaz, bitmesini bekler', async () => {
+  const run = runShell(shell, { hash: `#k=${key}`, readyState: 'loading' });
+  await run.waitFor(() => run.listeners.DOMContentLoaded || run.calls.length > 0);
+  assert.deepEqual(run.calls, []);
+  run.finishParsing();
+  await run.opened();
+  assert.deepEqual(run.calls, openedCalls);
 });
 
 test('hash #step-2 iken saklanan anahtarla açılır', async () => {
