@@ -1,6 +1,6 @@
 # Başvuruya özel portfolyo sayfası: tasarım
 
-Durum: onay bekliyor (2026-12-24)
+Durum: onaylandı (2026-12-24), dil seçeneği eklenerek
 
 > Repo public. Bu dokümana, koda, testlere ve commit mesajlarına gerçek başvuru ya da şirket adı yazılmaz. Örneklerde `ornek-sirket` kullanılır.
 
@@ -14,10 +14,11 @@ Arif telefondan ya da bilgisayardan Claude'a "şu ilana başvuracağım, sayfam�
 
 - Şirket başına elle ayar, kod değişikliği ya da deploy gerekmez.
 - Claude'a erişilen her yerden çalışır: claude.ai, masaüstü, telefon, Claude Code.
+- Sayfa Türkçe ve İngilizce okunabilir.
 - Sayfa beklemeden açılır. Ziyaret sırasında yapay zeka çalışmaz.
 - Nerelere başvurulduğu repodan ya da adres deneyerek öğrenilemez.
 
-**Hedef değil:** ana sayfanın yeniden tasarımı, IDE modu, başvuru formunu dolduran bir sistem, ziyaret istatistiği, web'de yönetim paneli, birden fazla kullanıcı, Türkçe sayfa.
+**Hedef değil:** ana sayfanın yeniden tasarımı, IDE modu, başvuru formunu dolduran bir sistem, ziyaret istatistiği, web'de yönetim paneli, birden fazla kullanıcı, ana sayfanın Türkçeleştirilmesi, üçüncü bir dil.
 
 **Olmaması gereken:** onaylanmamış bir metnin Arif adına gönderilmesi, anahtarın ya da başvuru kayıtlarının repoya girmesi, gönderilmiş bir linkin hata sayfası göstermesi, ana sayfanın bozulması.
 
@@ -60,7 +61,7 @@ Kayıt oluştuğu anda sayfa açılabilir, ayrı bir taslak durumu yoktur. Linki
 - Biçimi bozuk ya da kaydı olmayan adres ana sayfaya geçici olarak yönlenir (307). Biçimi bozuk adres için depoya gidilmez.
 - Depo okunamazsa hata sunucuda loglanır, ziyaretçi yine ana sayfaya yönlenir.
 - `/for` ana sayfaya yönlenir.
-- `feat/private-pages` içindeki `app/[category]/[slug]` ile çakışmaz: Next.js sabit `for` parçasına öncelik verir.
+- Özel sayfaların kullandığı `app/[category]/[slug]` ile çakışmaz: Next.js sabit `for` parçasına öncelik verir.
 
 ## Kayıt
 
@@ -72,8 +73,9 @@ Vercel Blob'da **private** bir depo, başvuru başına bir JSON dosyası: `appli
 | `slug` | Yukarıdaki biçim |
 | `company` | 1-80 karakter |
 | `role` | Opsiyonel, en fazla 120 karakter |
-| `focus` | Sayfada görünen kısa odak, örnek "Backend & Mobile"; en fazla 40 karakter |
-| `intro` | 1-2 cümle, en fazla 320 karakter, düz metin |
+| `defaultLang` | `tr` ya da `en`; sayfanın açılış dili |
+| `focus` | `{ tr, en }`; sayfada görünen kısa odak, örnek "Backend & Mobile"; her dilde en fazla 40 karakter |
+| `intro` | `{ tr, en }`; her dilde 1-2 cümle, en fazla 320 karakter, düz metin |
 | `projectIds` | 3-5 farklı proje, sayfadaki sırayla |
 | `createdAt`, `updatedAt` | ISO tarih |
 
@@ -85,6 +87,8 @@ Vercel Blob'da **private** bir depo, başvuru başına bir JSON dosyası: `appli
 ## Proje verisi
 
 `data/portfolio.ts` içindeki her projeye kalıcı ve benzersiz bir `id` eklenir (`crema`, `lanista` gibi). Kayıtlar başlığa değil buna bağlanır. Mevcut alanlar değişmez.
+
+Bio, rol, proje açıklamaları, `status` metinleri ve görsel alt metinleri için Türkçe karşılıklar ayrı bir dosyada, proje `id`'sine bağlı tutulur. Başlıklar ve teknoloji tag'leri çevrilmez. Çevirileri uygulayan yazar, Arif yayından önce okur. Bir projenin çevirisi eksikse test başarısız olur.
 
 Alan eşleştirmesi için ayrı bir etiket eklenmez. `category` tek başına yanıltıcıdır (Crema "Mobile", Lanista "Web3" görünür, ikisinde de backend işi vardır), ama seçimi yapan Claude açıklama ve tag'leri de okur.
 
@@ -107,7 +111,8 @@ Oluşturma ve güncelleme araçlarının açıklaması Claude'a şunu söyler: �
 
 **Yazım kuralları** (`list_projects` ile döner)
 
-- Sayfa İngilizcedir, çünkü sitedeki proje metinleri İngilizcedir. İlan Türkçe olsa da giriş İngilizce yazılır.
+- Odak ve giriş iki dilde de yazılır, ikisi de onaya sunulur. `defaultLang` ilanın dilidir, ilan yoksa Arif'e sorulur.
+- İki dildeki giriş aynı şeyi söyler ama kelimesi kelimesine çeviri olmak zorunda değildir.
 - Giriş, işin istediği şeyi Arif'in yaptığı işlere bağlar. Birinci tekil şahıs kullanılır, şirket adı geçebilir.
 - "Welcome, X team" gibi karşılama ve övgü cümlesi yazılmaz.
 - Proje verisinde bulunmayan deneyim, sayı ya da sonuç yazılmaz.
@@ -135,6 +140,7 @@ Seçilen taslak C'dir. Mevcut kartların rengi, kenarlığı ve yazı tipleri ku
 - **Seçili projeler:** başlık, durum/badge, tam açıklama, bütün tag'ler, bütün linkler ve varsa görsel. Görsele tıklanınca mevcut galeri (`ProjectDialog`) açılır. Görseli olmayan proje tam genişlikte metin kartı olur.
 - **Diğer projeler:** `data/portfolio.ts` sırasıyla yalnızca ad. Tıklanınca açıklama ve linkler yerinde açılır, klavyeyle de çalışır.
 - **Mobil:** tek sütun. Sıra: profil, odak ve giriş, seçili kartlar (görsel üstte), diğerleri.
+- **Dil:** tema düğmesinin yanında TR/EN düğmesi. Sayfa kaydın `defaultLang` diliyle açılır, düğme yenilemeden bütün metinleri (galeri dahil) değiştirir. Seçim saklanmaz. İçeriğin `lang` özelliği seçili dile uyar.
 - **Tema:** ana sayfadaki açık/koyu düğmesi ve aynı `localStorage` anahtarı.
 - **Ana sayfa linki:** `/` adresine gider.
 - **HTML:** İçerik sunucuda üretilir, JavaScript çalışmadan da okunur. Başlık sırası doğrudur ve görsellerin alt metni vardır.
@@ -151,8 +157,7 @@ Seçilen taslak C'dir. Mevcut kartların rengi, kenarlığı ve yazı tipleri ku
 
 - Uygulama, `feat/product-demo-links` main'e girdikten sonra başlar. O iş `data/portfolio.ts` ve landing dosyalarını değiştiriyor (12 proje, `featured`, `demoUrl`).
 - Kategori renkleri şu an `DraggableSticker.tsx` içindedir. Ortak bir dosyaya taşınır, iki düzen de oradan okur. Ana sayfanın görünümü değişmez.
-- `feat/private-pages` de `package.json`'a `test` komutu ekliyor (`node --test`). İkinci giren branch, komutu bozmadan kendi testlerini ekler.
-- Projede şu an test altyapısı yoktur.
+- `feat/private-pages` main'e girdi (2026-12-24). Mevcut `node --test` testleri ve `vercel.json` korunur, yeni testler `npm test` komutuna eklenir.
 
 ## Kurulum (Arif'in bir kez yapacağı)
 
@@ -166,7 +171,7 @@ Adımlar, anahtar yenileme ve konektörü kaldırma README'de anlatılır. Anaht
 
 - **Otomatik testler:** slug üretimi (Türkçe karakterler dahil), şema sınırları, proje seçimi ve kaldırılmış proje, giriş kontrolü (eksik, yanlış, kısa anahtar), beş araç, depo hatası, proje `id`'lerinin benzersizliği.
 - **Build sonrası:** ana sayfa 200; geçerli link 200; bilinmeyen ve bozuk adres ana sayfaya yönlenir; `noindex` ve referrer header'ları doğru; anahtarsız `/api/mcp` 401; `www` adresindeki `/api/mcp` başka bir adrese yönlenmez.
-- **Tarayıcı:** masaüstü ve telefon boyutu, açık ve koyu tema, görselli ve görselsiz kart, galeri, klavye kullanımı. Ana sayfanın önceki haliyle karşılaştırması.
+- **Tarayıcı:** masaüstü ve telefon boyutu, açık ve koyu tema, iki dil, görselli ve görselsiz kart, galeri, klavye kullanımı. Ana sayfanın önceki haliyle karşılaştırması.
 - **Uçtan uca:** claude.ai'dan ve telefondan bir deneme kaydı oluşturma, güncelleme ve silme.
 - **Commit öncesi:** anahtar, kayıt ya da gerçek şirket adı bulunmadığının kontrolü.
 
