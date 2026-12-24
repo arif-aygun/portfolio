@@ -1,11 +1,11 @@
 'use client';
 
 import { AnimatePresence, motion, useMotionValue } from 'framer-motion';
-import { Terminal, Cpu, Braces, Globe, Monitor, Smartphone, Server, Code, Download, Maximize2 } from 'lucide-react';
+import { Terminal, Cpu, Braces, Globe, Monitor, Smartphone, Server, Code, Download, Maximize2, Play } from 'lucide-react';
 import { useState, useRef } from 'react';
 import type { Project } from '@/data/portfolio';
 import { PreviewThumb } from './PreviewThumb';
-import { FEATURED_EXPANDED_W, FEATURED_W } from './stickerLayout';
+import { EXPANDED_W, FEATURED_W } from './stickerLayout';
 
 interface DraggableStickerProps {
     project: Project;
@@ -111,9 +111,11 @@ const COLLAPSE_TRANSITION = {
     opacity: { duration: 0.12, ease: 'easeIn' as const },
 };
 
-// Featured cards also widen, evenly to both sides.
-const FEATURED_COLLAPSED = { width: FEATURED_W, marginLeft: 0 };
-const FEATURED_EXPANDED = { width: FEATURED_EXPANDED_W, marginLeft: (FEATURED_W - FEATURED_EXPANDED_W) / 2 };
+// Cards with a preview also widen, evenly to both sides.
+const COMPACT_PREVIEW_W = 232;
+const getPreviewWidth = (collapsedW: number, isExpanded: boolean) => isExpanded
+    ? { width: EXPANDED_W, marginLeft: (collapsedW - EXPANDED_W) / 2 }
+    : { width: collapsedW, marginLeft: 0 };
 const WIDTH_TRANSITION = { duration: 0.22, ease: [0.16, 1, 0.3, 1] as const };
 
 const DEFAULT_STYLE = STICKER_STYLES['Desktop'];
@@ -130,6 +132,31 @@ export function DraggableSticker({
     const [isExpanded, setIsExpanded] = useState(false);
     const isDragging = useRef(false);
     const style = STICKER_STYLES[project.category] || DEFAULT_STYLE;
+
+    const collapsedW = project.featured ? FEATURED_W : COMPACT_PREVIEW_W;
+
+    // Collapsed: the click bubbles and expands the card like any other.
+    // Expanded: the image opens the gallery.
+    const previewButton = project.preview && (
+        <button
+            type="button"
+            aria-label={isExpanded ? `Open ${project.title} gallery` : `Show ${project.title} details`}
+            className={`pointer-events-auto relative mb-3 block w-full rounded-lg ${isExpanded ? 'cursor-zoom-in' : 'cursor-[inherit]'}`}
+            onClick={(e) => {
+                if (!isExpanded) return;
+                e.stopPropagation();
+                onFocus();
+                if (!isDragging.current) onOpenPreview();
+            }}
+        >
+            <PreviewThumb preview={project.preview} />
+            {isExpanded && (
+                <span className="absolute bottom-2 right-2 rounded-md bg-black/70 p-1.5 text-white">
+                    <Maximize2 size={14} />
+                </span>
+            )}
+        </button>
+    );
 
     // Use motion values to track position independently of renders
     const x = useMotionValue(initialX);
@@ -155,12 +182,12 @@ export function DraggableSticker({
                 rotate: initialRotate,
                 scale: 0.8,
                 opacity: 0,
-                ...(project.preview && FEATURED_COLLAPSED),
+                ...(project.preview && getPreviewWidth(collapsedW, false)),
             }}
             animate={{
                 scale: isExpanded && !project.preview ? 1.08 : 1,
                 opacity: 1,
-                ...(project.preview && (isExpanded ? FEATURED_EXPANDED : FEATURED_COLLAPSED)),
+                ...(project.preview && getPreviewWidth(collapsedW, isExpanded)),
             }}
             transition={{ width: WIDTH_TRANSITION, marginLeft: WIDTH_TRANSITION }}
             whileHover={{ scale: isExpanded ? (project.preview ? 1.02 : 1.12) : 1.04, cursor: 'grab' }}
@@ -199,6 +226,18 @@ export function DraggableSticker({
                             <span className={`text-[9px] font-bold ${style.accent} opacity-50 hover:opacity-100 transition-opacity`}>LIVE</span>
                         </a>
                     )}
+                    {project.demoUrl && (
+                        <a
+                            href={project.demoUrl}
+                            target="_blank"
+                            className="pointer-events-auto flex items-center gap-1"
+                            onClick={(e) => e.stopPropagation()}
+                            title="Demo video and technical details"
+                        >
+                            <Play size={10} className={`${style.accent} opacity-50 hover:opacity-100 transition-opacity`} />
+                            <span className={`text-[9px] font-bold ${style.accent} opacity-50 hover:opacity-100 transition-opacity`}>DEMO</span>
+                        </a>
+                    )}
                     {project.downloadUrl && (
                         <a
                             href={project.downloadUrl}
@@ -226,28 +265,7 @@ export function DraggableSticker({
                 </div>
             </div>
 
-            {/* Collapsed: the click bubbles and expands the card like any other.
-                Expanded: the image opens the gallery. */}
-            {project.preview && (
-                <button
-                    type="button"
-                    aria-label={isExpanded ? `Open ${project.title} gallery` : `Show ${project.title} details`}
-                    className={`relative mb-3 block w-full rounded-lg ${isExpanded ? 'cursor-zoom-in' : 'cursor-[inherit]'}`}
-                    onClick={(e) => {
-                        if (!isExpanded) return;
-                        e.stopPropagation();
-                        onFocus();
-                        if (!isDragging.current) onOpenPreview();
-                    }}
-                >
-                    <PreviewThumb preview={project.preview} />
-                    {isExpanded && (
-                        <span className="absolute bottom-2 right-2 rounded-md bg-black/70 p-1.5 text-white">
-                            <Maximize2 size={14} />
-                        </span>
-                    )}
-                </button>
-            )}
+            {project.featured && previewButton}
 
             {/* Title */}
             <h3 className={`text-lg font-bold font-space-grotesk ${style.textColor} mb-1 leading-tight pointer-events-none`}>
@@ -264,6 +282,7 @@ export function DraggableSticker({
                         exit={{ opacity: 0, height: 0, transition: COLLAPSE_TRANSITION }}
                         className="overflow-hidden pointer-events-none mt-2"
                     >
+                        {!project.featured && previewButton}
                         <p className="text-[11px] text-concrete/80 leading-relaxed mb-3">
                             {project.description}
                         </p>
