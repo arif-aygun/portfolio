@@ -4,10 +4,10 @@ export type LayoutMode = 'mobile' | 'rows' | 'scatter';
 
 export interface Slot { x: number; y: number; r: number }
 
-// Nominal card sizes. Cards with a preview are featured next to the profile;
+// Nominal card sizes. Featured cards sit next to the profile;
 // the rest stay compact and sit on the outside.
 export const FEATURED_W = 264;
-export const FEATURED_EXPANDED_W = 344;
+export const EXPANDED_W = 344; // any card with a preview, once opened
 const FEATURED_H = 248;
 const COMPACT_W = 256; // widest compact style (w-64)
 const COMPACT_H = 124;
@@ -34,6 +34,7 @@ const SCATTER_SLOTS: readonly Slot[] = [
     { x: -714, y: 160, r: -1.5 },  // left, lower
     { x: 153, y: 217, r: 2 },      // bottom right
     { x: -268, y: 214, r: -1 },    // bottom left
+    { x: 440, y: -285, r: 1.5 },   // top far right
 ];
 const SCATTER_MAX_FEATURED = 2;
 
@@ -90,12 +91,12 @@ function mobileColumn(featured: number, compact: number): Slot[] {
 
 /** Featured projects first, so slots and DOM order follow importance. */
 export function orderProjects(projects: readonly Project[]): Project[] {
-    return [...projects.filter(p => p.preview), ...projects.filter(p => !p.preview)];
+    return [...projects.filter(p => p.featured), ...projects.filter(p => !p.featured)];
 }
 
 /** Slots (top-left corner, relative to the profile) for `orderProjects` output. */
 export function generateSlots(mode: LayoutMode, projects: readonly Project[]): Slot[] {
-    const featured = projects.filter(p => p.preview).length;
+    const featured = projects.filter(p => p.featured).length;
     const compact = projects.length - featured;
     if (mode === 'mobile') return mobileColumn(featured, compact);
 

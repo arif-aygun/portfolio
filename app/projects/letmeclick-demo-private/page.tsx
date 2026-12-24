@@ -1,8 +1,8 @@
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'LetMeClick - Private Demo',
-  description: 'Private project showcase for CV.',
+  title: 'LetMeClick - Demo',
+  description: 'Project showcase.',
   robots: {
     index: false,
     follow: false,
@@ -14,7 +14,7 @@ export default function LetMeClickPrivateDemo() {
     <div className="min-h-screen w-full flex flex-col items-center py-16 px-6 md:px-12 font-inter text-gray-900" style={{ backgroundColor: '#F9F9F9' }}>
       <header className="mb-12 w-full max-w-4xl text-center">
         <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-2 text-gray-900">LetMeClick</h1>
-        <p className="text-gray-500 text-sm md:text-base tracking-wide">Private Project Showcase</p>
+        <p className="text-gray-500 text-sm md:text-base tracking-wide">Project Showcase</p>
       </header>
 
       <section className="w-full max-w-4xl aspect-video rounded-lg border border-gray-300 shadow-sm overflow-hidden mb-16">

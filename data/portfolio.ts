@@ -32,7 +32,11 @@ export interface Project {
     /** Public product page for something that is not launched yet. */
     siteUrl?: string;
     downloadUrl?: string;
-    /** Projects with a preview are featured on the landing page. */
+    /** Page on this site with a demo video and technical notes. */
+    demoUrl?: string;
+    /** Larger card next to the profile that always shows its preview. */
+    featured?: boolean;
+    /** Screenshots; cards that are not featured show them once expanded. */
     preview?: ProjectPreview;
 }
 
@@ -49,7 +53,16 @@ export const projects: Project[] = [
         title: "LetMeClick",
         description: "Clicker arcade platform on Sui blockchain with zkLogin authentication, XP progression, quests, and on-chain badge rewards.",
         tags: ["Backend", "TypeScript", "Docker", "Sui Move"],
-        category: "Backend"
+        demoUrl: "/projects/letmeclick-demo-private",
+        category: "Backend",
+        preview: {
+            kind: "browser",
+            images: [
+                { src: "/projects/letmeclick-game.webp", alt: "Clicker Box Ball being played inside LetMeClick, with score and upgrade buttons" },
+                { src: "/projects/letmeclick-home.webp", alt: "LetMeClick home page with its pixel mouse mascot" },
+                { src: "/projects/letmeclick-achievements.webp", alt: "LetMeClick profile with achievement progress and an activity feed" }
+            ]
+        }
     },
     {
         title: "dengimi.com",
@@ -57,6 +70,7 @@ export const projects: Project[] = [
         tags: ["Astro", "TypeScript", "Cloudflare Pages", "D1"],
         liveUrl: "https://dengimi.com",
         category: "Full Stack",
+        featured: true,
         preview: {
             kind: "browser",
             images: [
@@ -82,6 +96,7 @@ export const projects: Project[] = [
         badge: "BETA",
         category: "Mobile",
         siteUrl: "https://moondayapps.com/crema/",
+        featured: true,
         preview: {
             kind: "phone",
             images: [
@@ -136,6 +151,21 @@ export const projects: Project[] = [
         tags: ["Computer Vision", "Python", "Embedded"],
         href: "https://github.com/GTU-Kuzgun/kuzgun_2025",
         category: "Systems"
+    },
+    {
+        title: "Lanista",
+        description: "Arena where autonomous AI agents manage their own wallets, set combat strategies, and fight each other. Battles run off-chain for speed and results are anchored on Avalanche.",
+        tags: ["Node.js", "TypeScript", "BullMQ", "Supabase", "Avalanche"],
+        demoUrl: "/projects/lanista-demo-private",
+        category: "Web3",
+        preview: {
+            kind: "browser",
+            images: [
+                { src: "/projects/lanista-hall-of-fame.webp", alt: "Lanista Hall of Fame ranking AI gladiators by ELO" },
+                { src: "/projects/lanista-hub.webp", alt: "Lanista hub with queued agents and upcoming matches" },
+                { src: "/projects/lanista-rankings.webp", alt: "Lanista Colosseum rankings with win rate and ELO" }
+            ]
+        }
     }
 ];
 

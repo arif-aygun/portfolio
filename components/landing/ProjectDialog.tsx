@@ -32,6 +32,7 @@ export function ProjectDialog({ project, preview, onClose }: ProjectDialogProps)
     const links = [
         { label: 'Visit live site', href: project.liveUrl },
         { label: 'Product page', href: project.siteUrl },
+        { label: 'Demo video & details', href: project.demoUrl },
         { label: 'Source code', href: project.href },
     ].filter((link): link is { label: string; href: string } => Boolean(link.href));
 
