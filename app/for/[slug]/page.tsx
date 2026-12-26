@@ -14,8 +14,17 @@ export const metadata: Metadata = {
     robots: { index: false, follow: false },
 };
 
-async function loadPage(rawSlug: string) {
-    const slug = normalizeSlug(rawSlug);
+/** Next.js passes the address part still encoded, so a pasted comma arrives as %2C. */
+function readSlug(param: string): string | null {
+    try {
+        return normalizeSlug(decodeURIComponent(param));
+    } catch {
+        return null; // broken percent code: not one of our links
+    }
+}
+
+async function loadPage(param: string) {
+    const slug = readSlug(param);
     if (!slug) return null;
     try {
         const app = await readApplication(getStore(), slug);

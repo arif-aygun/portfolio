@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState } from 'react';
+import { readStored, writeStored } from '@/lib/browserStorage';
 
 export type Theme =
     // Dark themes
@@ -370,15 +371,15 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
     useEffect(() => {
         setMounted(true);
-        const storedTheme = localStorage.getItem('portfolio-theme-v1') as Theme | null;
+        const storedTheme = readStored('portfolio-theme-v1') as Theme | null;
         if (storedTheme && THEME_CONFIGS[storedTheme]) {
             setThemeState(storedTheme);
         }
 
-        const storedFont = localStorage.getItem('editor-font-family') as FontFamily | null;
+        const storedFont = readStored('editor-font-family') as FontFamily | null;
         if (storedFont) setFontFamilyState(storedFont);
 
-        const storedSize = localStorage.getItem('editor-font-size');
+        const storedSize = readStored('editor-font-size');
         if (storedSize) setFontSizeState(parseInt(storedSize));
     }, []);
 
@@ -428,9 +429,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
             root.style.setProperty('--editor-font-size', `${fontSize}px`);
 
             // Store preference
-            localStorage.setItem('portfolio-theme-v1', theme);
-            localStorage.setItem('editor-font-family', fontFamily);
-            localStorage.setItem('editor-font-size', fontSize.toString());
+            writeStored('portfolio-theme-v1', theme);
+            writeStored('editor-font-family', fontFamily);
+            writeStored('editor-font-size', fontSize.toString());
 
             // Set data attribute
             root.setAttribute('data-color-theme', theme);

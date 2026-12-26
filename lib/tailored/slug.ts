@@ -9,7 +9,8 @@ const FALLBACK_NAME = 'company';
 const SLUG_PATTERN = /^([a-z0-9]+(?:-[a-z0-9]+)*)-[a-hjkmnp-z2-9]{6}$/;
 // Checked before the patterns run, which are slow on very long input.
 const MAX_RAW_LENGTH = 100;
-const TRAILING_PUNCTUATION = /[.,;)]+$/;
+// What sticks to a link when it is copied out of a sentence, an email or a form.
+const TRAILING_PUNCTUATION = /[\s.,;:!?)\]>*'"’”»…]+$/;
 
 function slugifyName(name: string): string {
     const ascii = name

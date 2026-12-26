@@ -28,7 +28,8 @@ test('every created slug is accepted back', () => {
     }
 });
 
-test.each(['ornek-sirket-k7d2mx', 'Ornek-Sirket-K7D2MX', 'ornek-sirket-k7d2mx.', 'ornek-sirket-k7d2mx),'])(
+test.each(['ornek-sirket-k7d2mx', 'Ornek-Sirket-K7D2MX', 'ornek-sirket-k7d2mx.', 'ornek-sirket-k7d2mx),',
+    'ornek-sirket-k7d2mx!', 'ornek-sirket-k7d2mx:', 'ornek-sirket-k7d2mx">', 'ornek-sirket-k7d2mx’ ', 'ornek-sirket-k7d2mx]*'])(
     'normalizeSlug accepts %s', raw => {
         expect(normalizeSlug(raw)).toBe('ornek-sirket-k7d2mx');
     });

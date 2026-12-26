@@ -1,4 +1,5 @@
 import { useCallback, useSyncExternalStore } from 'react';
+import { readStored, writeStored } from '@/lib/browserStorage';
 
 export type LandingTheme = 'light' | 'dark';
 
@@ -10,14 +11,23 @@ function subscribe(listener: () => void) {
     return () => { listeners.delete(listener); };
 }
 
-const readTheme = (): LandingTheme => localStorage.getItem(STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+// Holds the choice while the page is open when the browser blocks storage.
+let unsavedTheme: LandingTheme | null = null;
+
+const readTheme = (): LandingTheme =>
+    unsavedTheme ?? (readStored(STORAGE_KEY) === 'dark' ? 'dark' : 'light');
+
+function saveTheme(theme: LandingTheme) {
+    unsavedTheme = writeStored(STORAGE_KEY, theme) ? null : theme;
+}
+
 const serverTheme = (): LandingTheme => 'light';
 
 /** Light/dark choice shared by the home page and the application pages. */
 export function useLandingTheme() {
     const theme = useSyncExternalStore(subscribe, readTheme, serverTheme);
     const toggleTheme = useCallback(() => {
-        localStorage.setItem(STORAGE_KEY, readTheme() === 'dark' ? 'light' : 'dark');
+        saveTheme(readTheme() === 'dark' ? 'light' : 'dark');
         listeners.forEach(listener => listener());
     }, []);
     return { theme, toggleTheme };

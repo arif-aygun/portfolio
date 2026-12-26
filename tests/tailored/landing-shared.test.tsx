@@ -35,6 +35,18 @@ test('a remembered dark theme is used', () => {
     expect(renderHook(() => useLandingTheme()).result.current.theme).toBe('dark');
 });
 
+test('the theme still works when the browser blocks storage', () => {
+    const blocked = vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => { throw new DOMException('denied', 'SecurityError'); });
+    const { result } = renderHook(() => useLandingTheme());
+    expect(result.current.theme).toBe('light');
+    act(() => result.current.toggleTheme());
+    expect(result.current.theme).toBe('dark');
+    blocked.mockRestore();
+    act(() => result.current.toggleTheme());
+    expect(result.current.theme).toBe('light');
+    expect(localStorage.getItem('landing-theme')).toBe('light');
+});
+
 test('the project dialog is English unless told otherwise', () => {
     render(<ProjectDialog project={crema} preview={crema.preview!} onClose={() => {}} />);
     expect(screen.getByText('Product page')).toBeTruthy();

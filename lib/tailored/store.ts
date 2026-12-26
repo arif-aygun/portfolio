@@ -2,6 +2,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { del, get, list, put } from '@vercel/blob';
 import type { Application } from './schema';
+import { withTimeout } from './timeout';
 
 /** Where applications live. Reads return unvalidated data; callers must check it. */
 export interface ApplicationStore {
@@ -13,6 +14,9 @@ export interface ApplicationStore {
 
 const PREFIX = 'applications/';
 const EXTENSION = '.json';
+// Left alone, the Blob SDK retries an outage for many minutes. A visitor waits on reads, Claude on the rest.
+const READ_TIMEOUT_MS = 5_000;
+const WRITE_TIMEOUT_MS = 10_000;
 
 const blobPath = (slug: string) => `${PREFIX}${slug}${EXTENSION}`;
 
@@ -20,25 +24,29 @@ export function createBlobStore(): ApplicationStore {
     return {
         async get(slug) {
             // The cache may serve an old version for up to a minute after an update.
-            const result = await get(blobPath(slug), { access: 'private', useCache: false });
-            return result?.stream ? new Response(result.stream).json() : null;
+            return withTimeout(READ_TIMEOUT_MS, async abortSignal => {
+                const result = await get(blobPath(slug), { access: 'private', useCache: false, abortSignal });
+                return result?.stream ? new Response(result.stream).json() : null;
+            });
         },
         async put(app, { overwrite }) {
-            await put(blobPath(app.slug), JSON.stringify(app), {
+            await withTimeout(WRITE_TIMEOUT_MS, abortSignal => put(blobPath(app.slug), JSON.stringify(app), {
                 access: 'private',
                 addRandomSuffix: false,
                 allowOverwrite: overwrite,
                 contentType: 'application/json',
-            });
+                abortSignal,
+            }));
         },
         async remove(slug) {
-            await del(blobPath(slug));
+            await withTimeout(WRITE_TIMEOUT_MS, abortSignal => del(blobPath(slug), { abortSignal }));
         },
         async listSlugs() {
             const paths: string[] = [];
             let cursor: string | undefined;
             do {
-                const page = await list({ prefix: PREFIX, ...(cursor && { cursor }) });
+                const page = await withTimeout(WRITE_TIMEOUT_MS, abortSignal =>
+                    list({ prefix: PREFIX, ...(cursor && { cursor }), abortSignal }));
                 paths.push(...page.blobs.map(blob => blob.pathname));
                 cursor = page.hasMore ? page.cursor : undefined;
             } while (cursor);

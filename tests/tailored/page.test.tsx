@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import ForPage, { metadata } from '@/app/for/[slug]/page';
+import { ThemeProvider } from '@/components/providers/theme-provider';
 import { TailoredPage } from '@/components/tailored/TailoredPage';
 import { getStore, type ApplicationStore } from '@/lib/tailored/store';
 import { selectProjects } from '@/lib/tailored/view';
@@ -89,6 +90,12 @@ test('links back to the full portfolio', () => {
     expect(screen.getByText('Tüm portfolyoyu gör').closest('a')!.getAttribute('href')).toBe('/');
 });
 
+test('opens inside the site layout when the browser blocks storage', () => {
+    vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => { throw new DOMException('denied', 'SecurityError'); });
+    render(<ThemeProvider><TailoredPage {...props} /></ThemeProvider>);
+    expect(screen.getByText('Türkçe giriş.')).toBeTruthy();
+});
+
 test('the server HTML already contains the content', () => {
     const html = renderToString(<TailoredPage {...props} />);
     for (const text of ['Türkçe giriş.', 'Lanista', 'Crema App', 'Rise App']) expect(html).toContain(text);
@@ -102,6 +109,18 @@ test('shows a saved application', async () => {
     render(await open(application.slug));
     expect(screen.getByText('Kısa giriş.')).toBeTruthy();
     expect(h2s().slice(0, 3)).toEqual(['Crema App', 'Lanista', 'Rise App']);
+});
+
+test.each(['ornek-sirket-k7d2mx%2C', 'ornek-sirket-k7d2mx)%3B', 'ornek-sirket-k7d2mx%E2%80%9D'])(
+    'opens although the link was pasted as %s', async slug => {
+        const get = vi.fn().mockResolvedValue(application);
+        useStore(get);
+        render(await open(slug));
+        expect(get).toHaveBeenCalledWith('ornek-sirket-k7d2mx');
+    });
+
+test('a broken percent code opens the home page', async () => {
+    await expect(open('ornek-sirket-k7d2mx%E0%A4%A')).rejects.toThrow('REDIRECT /');
 });
 
 test('a malformed address opens the home page without touching the store', async () => {

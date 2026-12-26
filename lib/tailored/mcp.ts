@@ -58,7 +58,7 @@ function registerTools(server: Server, getStore: () => ApplicationStore): void {
         annotations: { readOnlyHint: false, destructiveHint: false },
     }, input => run(
         async () => `Page created: ${applicationUrl((await createApplication(getStore(), input)).slug)}`,
-        'The page was not saved because storage failed. There is no link to use. Try again later.',
+        'The page was not saved because storage failed. There is no link to use. Check list_applications before trying again.',
     ));
 
     server.registerTool('update_application', {
