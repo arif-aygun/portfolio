@@ -4,16 +4,21 @@ import Image from 'next/image';
 import { useEffect, useRef } from 'react';
 import { ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { Project, ProjectPreview } from '@/data/portfolio';
+import type { Lang } from '@/lib/tailored/schema';
+import { STRINGS } from '@/lib/tailored/strings';
+import { projectLinks } from '@/lib/tailored/view';
 
 interface ProjectDialogProps {
     project: Project;
     preview: ProjectPreview;
     onClose: () => void;
+    /** Language of the labels; `project` must already be in it. */
+    lang?: Lang;
 }
 
 const ICON_BUTTON = 'rounded-full border border-[var(--glass-border)] bg-[var(--lp-card-bg)] p-2 text-[var(--lp-fg)] transition-colors hover:bg-[var(--lp-card-layer-2)]';
 
-export function ProjectDialog({ project, preview, onClose }: ProjectDialogProps) {
+export function ProjectDialog({ project, preview, onClose, lang = 'en' }: ProjectDialogProps) {
     const dialogRef = useRef<HTMLDialogElement>(null);
     const trackRef = useRef<HTMLDivElement>(null);
     const isPhone = preview.kind === 'phone';
@@ -29,12 +34,8 @@ export function ProjectDialog({ project, preview, onClose }: ProjectDialogProps)
         track?.scrollBy({ left: direction * track.clientWidth * (isPhone ? 0.6 : 1) });
     };
 
-    const links = [
-        { label: 'Visit live site', href: project.liveUrl },
-        { label: 'Product page', href: project.siteUrl },
-        { label: 'Demo video & details', href: project.demoUrl },
-        { label: 'Source code', href: project.href },
-    ].filter((link): link is { label: string; href: string } => Boolean(link.href));
+    const strings = STRINGS[lang];
+    const links = projectLinks(project, lang);
 
     return (
         <dialog
@@ -55,15 +56,15 @@ export function ProjectDialog({ project, preview, onClose }: ProjectDialogProps)
                     <div className="flex gap-2">
                         {preview.images.length > 1 && (
                             <>
-                                <button type="button" onClick={() => scrollTrack(-1)} aria-label="Previous image" className={ICON_BUTTON}>
+                                <button type="button" onClick={() => scrollTrack(-1)} aria-label={strings.previousImage} className={ICON_BUTTON}>
                                     <ChevronLeft size={18} />
                                 </button>
-                                <button type="button" onClick={() => scrollTrack(1)} aria-label="Next image" className={ICON_BUTTON}>
+                                <button type="button" onClick={() => scrollTrack(1)} aria-label={strings.nextImage} className={ICON_BUTTON}>
                                     <ChevronRight size={18} />
                                 </button>
                             </>
                         )}
-                        <button type="button" onClick={onClose} aria-label="Close preview" className={ICON_BUTTON}>
+                        <button type="button" onClick={onClose} aria-label={strings.closePreview} className={ICON_BUTTON}>
                             <X size={18} />
                         </button>
                     </div>
@@ -90,7 +91,7 @@ export function ProjectDialog({ project, preview, onClose }: ProjectDialogProps)
 
                 <p className="max-w-[65ch] text-sm leading-relaxed text-[var(--lp-text-muted)]">{project.description}</p>
                 {project.status && (
-                    <p className="font-mono text-xs text-[var(--lp-text-muted)]">Status: {project.status}</p>
+                    <p className="font-mono text-xs text-[var(--lp-text-muted)]">{strings.status}: {project.status}</p>
                 )}
 
                 <div className="flex flex-wrap items-center justify-between gap-4">
