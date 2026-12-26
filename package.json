@@ -14,6 +14,7 @@
     "remove-page": "node scripts/private-pages/cli.mjs remove-page"
   },
   "dependencies": {
+    "@vercel/blob": "^3.0.1",
     "clsx": "^2.1.1",
     "framer-motion": "^12.30.1",
     "lenis": "^1.3.17",

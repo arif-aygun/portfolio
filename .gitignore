@@ -42,3 +42,6 @@ next-env.d.ts
 
 # private pages: keys, QR codes and original files
 /.private-pages/
+
+# tailored applications created during local development
+/.tailored-dev/

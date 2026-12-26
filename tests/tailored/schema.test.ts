@@ -23,8 +23,7 @@ test('accepts a complete input and one at the limits', () => {
 });
 
 test('trims texts and allows a missing role', () => {
-    const { role: _role, ...noRole } = valid;
-    expect(createInputSchema.parse({ ...noRole, company: '  Örnek Şirket ' }).company).toBe('Örnek Şirket');
+    expect(createInputSchema.parse({ ...valid, role: undefined, company: '  Örnek Şirket ' }).company).toBe('Örnek Şirket');
 });
 
 test.each([
