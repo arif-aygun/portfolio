@@ -77,3 +77,52 @@ Bu ayarlar yokken süresi dolan sayfa bir sonraki deploy'a kadar açık kalır.
 - QR'a ya da tam linke sahip olan herkes sayfayı açabilir. Sayfayı bir kez açan cihaz anahtarı saklar ve QR'sız da açar.
 - Sayfalara şifre veya API anahtarı koyma.
 - Silinen ya da süresi dolan sayfanın repodaki hali git geçmişinde kalır; anahtarı bilen biri onu yine çözebilir.
+
+## Başvuru sayfaları
+
+Bir iş başvurusuna özel portfolyo linki: `https://www.arifaygun.com/for/<şirket>-<kod>`. İlgili 3-5 proje ayrıntılı olarak üstte, diğerleri yalnızca adıyla altta görünür. Sayfa Türkçe ve İngilizcedir, ilanın dilinde açılır.
+
+### Kullanım
+
+Konektör bağlıyken claude.ai'da ya da telefonda ilanı verip şunu yaz:
+
+> Bu ilana başvuracağım, portfolyo sayfamı hazırla.
+
+Claude projeleri seçer, giriş cümlesini iki dilde yazar ve gösterir. Onaylarsan sayfayı kaydedip linki verir. Kayıt hemen yayına girer, deploy gerekmez.
+
+| Araç | Ne yapar |
+|---|---|
+| `list_projects` | Projeleri ve yazım kurallarını verir |
+| `create_application` | Sayfa oluşturur, linki döndürür |
+| `update_application` | Sayfayı değiştirir, link aynı kalır |
+| `list_applications` | Sayfaları listeler |
+| `delete_application` | Sayfayı siler, link ana sayfayı açar |
+
+### Kurulum
+
+1. Vercel'de projeye **private** bir Blob deposu bağla.
+2. Kendi terminalinde bir anahtar üret:
+
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+   ```
+
+3. Anahtarı Vercel'de `PORTFOLIO_MCP_KEY` (Production) olarak ekle ve yeniden deploy et. 43 karakterden kısa anahtar kabul edilmez.
+4. claude.ai → Connectors → **Add custom connector**: adres `https://www.arifaygun.com/api/mcp`, giriş yöntemi **API key**, gönderim `Authorization: Bearer`. Adreste `www` olmalı; `www`'suz adres yönlenir ve anahtar yolda düşer.
+
+Anahtarı yenilemek için Vercel'deki değeri değiştir, yeniden deploy et, konektörü silip yeni anahtarla ekle. Sayfalar etkilenmez.
+
+### Yerel deneme
+
+`TAILORED_STORE_DIR` verilirse kayıtlar Blob yerine o klasöre yazılır. `.tailored-dev/` git'e girmez. `PORTFOLIO_MCP_KEY` yerelde de gerekir.
+
+```bash
+TAILORED_STORE_DIR=.tailored-dev npm run dev
+```
+
+### Sınırlar
+
+- Linki alan herkes sayfayı açar ve adreste şirket adını görür. Sayfalar arama motorlarına kapalıdır.
+- Anahtarı bilen biri sayfa ekleyebilir, değiştirebilir ve silebilir. Anahtarı sohbete ya da repoya yazma.
+- Gerçek şirket adlarını koda, testlere ve commit mesajlarına yazma: repo public.
+- Vercel Hobby planında Blob sınırı ayda 10.000 okuma, 2.000 yazma ve listelemedir. Sınır aşılırsa linkler ana sayfayı açar.
