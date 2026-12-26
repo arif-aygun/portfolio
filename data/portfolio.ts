@@ -20,6 +20,8 @@ export interface ProjectPreview {
 }
 
 export interface Project {
+    /** Permanent key used by saved application pages. Never rename or reuse. */
+    id: string;
     title: string;
     description: string;
     tags: string[];
@@ -42,6 +44,7 @@ export interface Project {
 
 export const projects: Project[] = [
     {
+        id: "tsp-solver",
         title: "TSP Solver",
         description: "Interactive visualization of Traveling Salesman Problem using Graph Theory, Heuristics and Canvas API.",
         tags: ["Algorithms", "Canvas API", "Optimization"],
@@ -50,6 +53,7 @@ export const projects: Project[] = [
         category: "Algorithms"
     },
     {
+        id: "letmeclick",
         title: "LetMeClick",
         description: "Clicker arcade platform on Sui blockchain with zkLogin authentication, XP progression, quests, and on-chain badge rewards.",
         tags: ["Backend", "TypeScript", "Docker", "Sui Move"],
@@ -65,6 +69,7 @@ export const projects: Project[] = [
         }
     },
     {
+        id: "dengimi",
         title: "dengimi.com",
         description: "Turkish-language gaming mouse comparison site that overlays mouse shapes at millimeter scale, finds similar models, and compares size, weight, and sensor differences at a glance.",
         tags: ["Astro", "TypeScript", "Cloudflare Pages", "D1"],
@@ -82,6 +87,7 @@ export const projects: Project[] = [
         }
     },
     {
+        id: "rise",
         title: "Rise App",
         description: "Private mobile social app in active development, focused on meaningful daily connection rituals and a calm, intentional user experience.",
         tags: ["React Native", "Expo", "TypeScript", "Fastify", "Supabase"],
@@ -89,6 +95,7 @@ export const projects: Project[] = [
         category: "Mobile"
     },
     {
+        id: "crema",
         title: "Crema App",
         description: "Mobile app that turns coffee reels into structured brew recipes with ingredients, ordered steps, and timers using a multi-provider AI extraction pipeline with source-language output and on-demand translation.",
         tags: ["React Native", "Expo", "Node.js", "Express", "Prisma"],
@@ -108,6 +115,7 @@ export const projects: Project[] = [
         }
     },
     {
+        id: "inventory-system",
         title: "Enterprise Inventory System",
         description: "Designed with strict Object-Oriented Analysis (OOAD). Utilizes Inheritance for item categorization and Interfaces for database abstraction.",
         tags: ["Java (OOP)", "Design Patterns", "UML Architecture"],
@@ -115,6 +123,7 @@ export const projects: Project[] = [
         category: "Desktop"
     },
     {
+        id: "midnight-guardian",
         title: "Midnight Guardian",
         description: "Real-time productivity tool with Windows API integration for activity tracking and focused work sessions.",
         tags: ["Node.js", "Windows API"],
@@ -124,6 +133,7 @@ export const projects: Project[] = [
     },
 
     {
+        id: "base-genius",
         title: "Base Genius Quiz",
         description: "Decentralized quiz application on Base L2. Led development and architected the backend, featuring smart contract rewards and Web3 authentication.",
         tags: ["Project Lead", "Backend", "dApp"],
@@ -132,6 +142,7 @@ export const projects: Project[] = [
         category: "Web3"
     },
     {
+        id: "mes-chatbot",
         title: "MES-Chatbot",
         description: "Telegram bot integration with Express server, Firebase Firestore, and automated notification scheduling using node-schedule.",
         tags: ["Node.js", "Express", "Firebase", "Telegraf"],
@@ -139,6 +150,7 @@ export const projects: Project[] = [
         category: "Backend"
     },
     {
+        id: "charityzone",
         title: "CharityZone",
         description: "Discord bot for searching and learning about charity organizations with slash commands, maintenance mode, and comprehensive logging.",
         tags: ["Node.js", "Discord.js", "JavaScript"],
@@ -146,6 +158,7 @@ export const projects: Project[] = [
         category: "Backend"
     },
     {
+        id: "payload-system",
         title: "Autonomous Payload System",
         description: "Autonomous object detection & trajectory calculation system for competition UAVs using OpenCV.",
         tags: ["Computer Vision", "Python", "Embedded"],
@@ -153,6 +166,7 @@ export const projects: Project[] = [
         category: "Systems"
     },
     {
+        id: "lanista",
         title: "Lanista",
         description: "Arena where autonomous AI agents manage their own wallets, set combat strategies, and fight each other. Battles run off-chain for speed and results are anchored on Avalanche.",
         tags: ["Node.js", "TypeScript", "BullMQ", "Supabase", "Avalanche"],
