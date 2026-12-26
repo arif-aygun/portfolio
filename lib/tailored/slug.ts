@@ -7,6 +7,8 @@ const MAX_NAME_LENGTH = 40;
 const FALLBACK_NAME = 'company';
 
 const SLUG_PATTERN = /^([a-z0-9]+(?:-[a-z0-9]+)*)-[a-hjkmnp-z2-9]{6}$/;
+// Checked before the patterns run, which are slow on very long input.
+const MAX_RAW_LENGTH = 100;
 const TRAILING_PUNCTUATION = /[.,;)]+$/;
 
 function slugifyName(name: string): string {
@@ -30,6 +32,7 @@ export function createSlug(company: string): string {
 
 /** Cleans up a slug from a pasted link; `null` when it cannot be one of ours. */
 export function normalizeSlug(raw: string): string | null {
+    if (raw.length > MAX_RAW_LENGTH) return null;
     const slug = raw.toLowerCase().replace(TRAILING_PUNCTUATION, '');
     const name = SLUG_PATTERN.exec(slug)?.[1];
     return name && name.length <= MAX_NAME_LENGTH ? slug : null;

@@ -37,3 +37,9 @@ test.each(['', 'k7d2mx', 'ornek-sirket', 'ornek-sirket-k7d2m0', '../secret-k7d2m
     'normalizeSlug rejects %j', raw => {
         expect(normalizeSlug(raw)).toBeNull();
     });
+
+test('normalizeSlug stays fast on very long input', () => {
+    const start = performance.now();
+    expect(normalizeSlug(`${'.'.repeat(40_000)}a`)).toBeNull();
+    expect(performance.now() - start).toBeLessThan(100);
+});
