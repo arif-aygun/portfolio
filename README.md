@@ -80,7 +80,7 @@ Bu ayarlar yokken süresi dolan sayfa bir sonraki deploy'a kadar açık kalır.
 
 ## Başvuru sayfaları
 
-Bir iş başvurusuna özel portfolyo linki: `https://www.arifaygun.com/for/<şirket>-<kod>`. İlgili 3-5 proje ayrıntılı olarak üstte, diğerleri yalnızca adıyla altta görünür. Sayfa Türkçe ve İngilizcedir, ilanın dilinde açılır.
+Bir iş başvurusuna özel portfolyo linki: `https://www.arifaygun.com/for/<şirket>-<kod>`. İlgili 3-5 proje ayrıntılı olarak üstte, diğerleri adı ve tek cümlesiyle altta görünür. Sayfa Türkçe ve İngilizcedir, ilanın dilinde açılır.
 
 ### Kullanım
 
@@ -88,7 +88,7 @@ Konektör bağlıyken claude.ai'da ya da telefonda ilanı verip şunu yaz:
 
 > Bu ilana başvuracağım, portfolyo sayfamı hazırla.
 
-Claude projeleri seçer, giriş cümlesini iki dilde yazar ve gösterir. Onaylarsan sayfayı kaydedip linki verir. Kayıt hemen yayına girer, deploy gerekmez.
+Claude proje bilgilerini okur, projeleri seçer, giriş cümlesini ve seçilen projelerin ilana uygun metinlerini iki dilde yazar ve gösterir. Onaylarsan sayfayı kaydedip linki verir. Kayıt hemen yayına girer, deploy gerekmez.
 
 | Araç | Ne yapar |
 |---|---|
@@ -97,6 +97,16 @@ Claude projeleri seçer, giriş cümlesini iki dilde yazar ve gösterir. Onaylar
 | `update_application` | Sayfayı değiştirir, link aynı kalır |
 | `list_applications` | Sayfaları listeler |
 | `delete_application` | Sayfayı siler, link ana sayfayı açar |
+| `get_project_knowledge` | Projelerin özel bilgilerini okur |
+| `save_project_knowledge` | Bir projenin bilgisini baştan yazar |
+
+### Proje bilgileri
+
+Claude'un ilana göre metin yazarken kullandığı ayrıntılar repoda değil, private Blob deposunda `knowledge/` altında durur. Hiçbir sayfa bunları göstermez, yalnızca onayladığın cümleler başvuru sayfasına girer. Sitede herkesin gördüğü kısa metinler `data/portfolio.ts` ve `data/portfolio.tr.ts` içindedir.
+
+Bir projeye yenilik eklediğinde Claude'a şunu yazman yeterli, deploy gerekmez:
+
+> Crema'nın proje bilgisine şunu ekle: ...
 
 ### Kurulum
 
@@ -123,6 +133,6 @@ TAILORED_STORE_DIR=.tailored-dev npm run dev
 ### Sınırlar
 
 - Linki alan herkes sayfayı açar ve adreste şirket adını görür. Sayfalar arama motorlarına kapalıdır.
-- Anahtarı bilen biri sayfa ekleyebilir, değiştirebilir ve silebilir. Anahtarı sohbete ya da repoya yazma.
+- Anahtarı bilen biri sayfa ekleyebilir, değiştirebilir, silebilir ve proje bilgilerini okuyabilir. Anahtarı sohbete ya da repoya yazma.
 - Gerçek şirket adlarını koda, testlere ve commit mesajlarına yazma: repo public.
 - Vercel Hobby planında Blob sınırı ayda 10.000 okuma, 2.000 yazma ve listelemedir. Sınır aşılırsa linkler ana sayfayı açar.

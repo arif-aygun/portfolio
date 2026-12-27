@@ -13,11 +13,18 @@ export class ApplicationError extends Error {
 
 export const applicationUrl = (slug: string) => `${SITE_URL}/for/${slug}`;
 
-function assertKnownProjects(projectIds: readonly string[]): void {
+export function assertKnownProjects(projectIds: readonly string[]): void {
     const known = projects.map(project => project.id);
     const unknown = projectIds.filter(id => !known.includes(id));
     if (unknown.length > 0) {
         throw new ApplicationError(`Unknown project ids: ${unknown.join(', ')}. Valid ids: ${known.join(', ')}.`);
+    }
+}
+
+function assertTextsMatch(texts: CreateInput['projectTexts'], projectIds: readonly string[]): void {
+    const extra = Object.keys(texts ?? {}).filter(id => !projectIds.includes(id));
+    if (extra.length > 0) {
+        throw new ApplicationError(`projectTexts has projects that are not in projectIds: ${extra.join(', ')}.`);
     }
 }
 
@@ -36,6 +43,7 @@ export async function readApplication(store: ApplicationStore, slug: string): Pr
 
 export async function createApplication(store: ApplicationStore, input: CreateInput): Promise<Application> {
     assertKnownProjects(input.projectIds);
+    assertTextsMatch(input.projectTexts, input.projectIds);
     const now = new Date().toISOString();
     const app: Application = { ...input, version: 1, slug: createSlug(input.company), createdAt: now, updatedAt: now };
     await store.put(app, { overwrite: false });
@@ -48,7 +56,14 @@ export async function updateApplication(store: ApplicationStore, input: UpdateIn
     if (!current) throw notFound(input.slug);
     // Only new choices are checked: an old record may name a project that has left the site.
     if (input.projectIds) assertKnownProjects(input.projectIds);
-    const updated: Application = { ...current, ...input, slug: current.slug, updatedAt: new Date().toISOString() };
+    assertTextsMatch(input.projectTexts, input.projectIds ?? current.projectIds);
+    const updated: Application = {
+        ...current,
+        ...input,
+        ...(input.projectTexts && { projectTexts: { ...current.projectTexts, ...input.projectTexts } }),
+        slug: current.slug,
+        updatedAt: new Date().toISOString(),
+    };
     await store.put(updated, { overwrite: true });
     return updated;
 }

@@ -1,4 +1,5 @@
 export interface ProjectTranslation {
+    summary: string;
     description: string;
     status?: string;
     /** Alt texts, in the same order as `preview.images`. */
@@ -13,10 +14,12 @@ export const profileTr = {
 /** Turkish texts by project id. Titles, technology tags and terms without a common Turkish name stay in English. */
 export const projectsTr: Record<string, ProjectTranslation> = {
     'tsp-solver': {
-        description: "Traveling Salesman Problem'i (Gezgin Satıcı Problemi) graf teorisi, sezgisel algoritmalar ve Canvas API ile görselleştiren interaktif uygulama.",
+        summary: "Traveling Salesman Problem'i adım adım gösteren uygulama.",
+        description: "Traveling Salesman Problem'i (Gezgin Satıcı Problemi) adım adım gösteren interaktif uygulama. Kullanıcı şehirleri ve yolları çiziyor, uygulama en kısa yolları Floyd-Warshall ile hesaplayıp nearest neighbor yöntemiyle bir tur oluşturuyor.",
     },
     letmeclick: {
-        description: "Sui blockchain üzerinde çalışan clicker arcade platformu. zkLogin ile kimlik doğrulama, XP ile ilerleme, görevler ve on-chain rozet ödülleri içeriyor.",
+        summary: "Clicker oyunlarında XP, görev ve on-chain rozet sistemi.",
+        description: "Clicker oyunları için ödül platformu. Express API'si oyunculardan düzenli gelen istekleri işleyerek XP, seviye ve günlük seriyi hesaplıyor, görevleri kontrol ediyor ve rozetleri Sui üzerinde veriyor.",
         previewAlts: [
             "LetMeClick içinde oynanan Clicker Box Ball, skor ve yükseltme düğmeleriyle",
             "Piksel fare maskotuyla LetMeClick ana sayfası",
@@ -24,7 +27,8 @@ export const projectsTr: Record<string, ProjectTranslation> = {
         ],
     },
     dengimi: {
-        description: "Oyuncu farelerini karşılaştıran Türkçe site. Fare şekillerini milimetre ölçeğinde üst üste bindiriyor, benzer modelleri buluyor; boyut, ağırlık ve sensör farklarını tek bakışta gösteriyor.",
+        summary: "Oyuncu farelerinin şeklini ve boyutunu karşılaştıran site.",
+        description: "Oyuncu farelerini karşılaştıran Türkçe site. Ürün fotoğraflarından çıkarılan silüetleri milimetre ölçeğinde üst üste bindiriyor, benzer modelleri boyut, ağırlık ve şekle göre sıralıyor.",
         previewAlts: [
             "Santimetre ızgarası üzerinde üstten ve yandan üst üste bindirilmiş iki fare silüeti, koyu temada",
             "Aynı fare karşılaştırması, açık temada",
@@ -33,7 +37,8 @@ export const projectsTr: Record<string, ProjectTranslation> = {
         ],
     },
     crema: {
-        description: "Kahve videolarını malzemeleri, sıralı adımları ve zamanlayıcıları olan düzenli demleme tariflerine dönüştüren mobil uygulama. Birden fazla sağlayıcıyla çalışan bir AI extraction pipeline kullanıyor, tarifi kaynak dilinde veriyor ve istenince çeviriyor.",
+        summary: "Kahve videolarını adım adım tariflere dönüştüren mobil uygulama.",
+        description: "Kahve videosunun linkinden malzemeleri, adımları ve zamanlayıcıları olan bir tarif çıkaran mobil uygulama. Backend videonun metnini ve konuşmasını yapay zekayla işliyor, içe aktarmaları arka planda sıraya alıyor ve tarifleri kullanıcının evdeki malzemeleriyle eşleştiriyor.",
         status: "Kapalı betada (Android)",
         previewAlts: [
             "Demlemeye hazır tarifleri listeleyen Crema ana ekranı",
@@ -43,25 +48,32 @@ export const projectsTr: Record<string, ProjectTranslation> = {
         ],
     },
     'inventory-system': {
-        description: "Nesne yönelimli analiz ve tasarım (OOAD) ilkelerine sıkı sıkıya bağlı kalınarak tasarlandı. Ürün sınıflandırması için kalıtım, veritabanı soyutlaması için arayüzler (interface) kullanıyor.",
+        summary: "Cihaz ve zimmet takibi için Java masaüstü uygulaması.",
+        description: "Cihaz ve zimmet takibi için Java masaüstü uygulaması. Müşteri görüşmeleriyle gereksinimler çıkarıldı, UML ile tasarlandı; ekranlar ile MySQL sorguları ayrı katmanlarda.",
     },
     'midnight-guardian': {
-        description: "Etkinlik takibi ve odaklı çalışma oturumları için Windows API ile entegre çalışan gerçek zamanlı üretkenlik aracı.",
+        summary: "Dikkat dağıtan uygulamaları kapatan Windows uygulaması.",
+        description: "Gece geç saatte dikkat dağıtan uygulamaları kapatan masaüstü uygulaması. Aktif pencereyi izliyor, seçilen kurallara göre önce uyarıyor ya da doğrudan kapatıyor, istenirse bilgisayarı belirlenen saatte kapatıyor.",
     },
     'base-genius': {
-        description: "Base L2 üzerinde merkeziyetsiz bilgi yarışması uygulaması. Geliştirmeye liderlik ettim ve akıllı sözleşme ödülleri ile Web3 kimlik doğrulaması içeren backend mimarisini kurdum.",
+        summary: "Tam puana NFT rozeti veren haftalık bilgi yarışması.",
+        description: "Base ağı hakkında haftalık bilgi yarışması. Cevaplar sunucuda kontrol ediliyor, tam puan alan kullanıcı sunucunun imzasıyla kendi NFT rozetini alabiliyor.",
     },
     'mes-chatbot': {
-        description: "Express sunucusu, Firebase Firestore ve node-schedule ile otomatik bildirim zamanlaması içeren Telegram botu entegrasyonu.",
+        summary: "Zamanlanmış bildirimler gönderen Telegram botu.",
+        description: "Zamanlanmış bildirimler gönderen Telegram botu. Bildirimler Firestore'da tutuluyor, orada yapılan değişiklik bot yeniden başlatılmadan zamanlamaya yansıyor.",
     },
     charityzone: {
-        description: "Yardım kuruluşlarını aramak ve tanımak için Discord botu. Slash komutları, bakım modu ve kapsamlı loglama içeriyor.",
+        summary: "Yardım kuruluşlarını aramak için Discord botu.",
+        description: "Yardım kuruluşlarını Discord içinden aramayı sağlayan bot. Komutlar ayrı dosyalardan yükleniyor, kullanıcılar hata bildirebiliyor, bakım modu ve log kanalı var.",
     },
     'payload-system': {
-        description: "Yarışma İHA'ları için OpenCV kullanan otonom nesne tespiti ve yörünge hesaplama sistemi.",
+        summary: "Yarışma İHA'sı için hedef tespiti ve yük bırakma yazılımı.",
+        description: "Yarışma İHA'sı için yük bırakma yazılımı. Kameradan renkli hedefleri OpenCV ile tespit ediyor, irtifa ve hıza göre bırakma noktasını hesaplıyor, yükü servo motorlarla bırakıyor.",
     },
     lanista: {
-        description: "Otonom yapay zeka ajanlarının kendi cüzdanlarını yönettiği, dövüş stratejilerini belirlediği ve birbiriyle dövüştüğü arena. Dövüşler hız için off-chain çalışıyor, sonuçlar Avalanche'a işleniyor.",
+        summary: "Yapay zeka ajanlarının birbiriyle dövüştüğü arena.",
+        description: "Yapay zeka ajanlarının kendi stratejileriyle dövüştüğü arena. Maçlar ELO'ya göre eşleştiriliyor, BullMQ kuyruğunda off-chain çalışıyor ve sonuçlar ayrı bir kuyrukla sırayla Avalanche'a yazılıyor.",
         previewAlts: [
             "Yapay zeka gladyatörlerini ELO'ya göre sıralayan Lanista Hall of Fame",
             "Sıradaki ajanları ve yaklaşan maçları gösteren Lanista merkezi",

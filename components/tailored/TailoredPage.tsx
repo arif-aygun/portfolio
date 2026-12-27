@@ -17,6 +17,8 @@ interface TailoredPageProps {
     defaultLang: Lang;
     focus: Localized;
     intro: Localized;
+    /** Written for the job ad, by project id. The general description is used where one is missing. */
+    projectTexts?: Partial<Record<string, Localized>>;
     featured: Project[];
     others: Project[];
 }
@@ -28,14 +30,17 @@ const GRID_BACKGROUND = {
 
 const CONTROL = 'flex h-11 min-w-11 items-center justify-center rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg)] px-3 text-[var(--lp-fg)] transition-colors hover:bg-[var(--glass-hover)]';
 
-export function TailoredPage({ defaultLang, focus, intro, featured, others }: TailoredPageProps) {
+export function TailoredPage({ defaultLang, focus, intro, projectTexts, featured, others }: TailoredPageProps) {
     const [lang, setLang] = useState(defaultLang);
     const [openId, setOpenId] = useState<string | null>(null);
     const { theme, toggleTheme } = useLandingTheme();
 
     const strings = STRINGS[lang];
     const otherLang: Lang = lang === 'tr' ? 'en' : 'tr';
-    const shown = featured.map(project => localizeProject(project, lang));
+    const shown = featured.map(project => {
+        const localized = localizeProject(project, lang);
+        return { ...localized, description: projectTexts?.[project.id]?.[lang] ?? localized.description };
+    });
     const openProject = shown.find(project => project.id === openId);
 
     return (
