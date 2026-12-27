@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import { StickerCanvas } from './StickerCanvas';
+import { useLandingTheme } from './useLandingTheme';
 import { Moon, Sun } from 'lucide-react';
 
 interface LandingPageProps {
@@ -9,20 +9,7 @@ interface LandingPageProps {
 }
 
 export function LandingPage({ onEnterIde }: LandingPageProps) {
-    const [theme, setTheme] = useState<'light' | 'dark'>('light');
-
-    useEffect(() => {
-        const stored = localStorage.getItem('landing-theme');
-        if (stored === 'dark') {
-            setTheme('dark');
-        }
-    }, []);
-
-    const toggleTheme = () => {
-        const newTheme = theme === 'dark' ? 'light' : 'dark';
-        setTheme(newTheme);
-        localStorage.setItem('landing-theme', newTheme);
-    };
+    const { theme, toggleTheme } = useLandingTheme();
 
     return (
         <main className="h-[100dvh] w-full overflow-hidden bg-[var(--lp-bg)] transition-colors duration-300" data-theme={theme}>

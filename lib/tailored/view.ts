@@ -1,0 +1,56 @@
+import { profile, projects, type Project } from '@/data/portfolio';
+import { profileTr, projectsTr } from '@/data/portfolio.tr';
+import type { Lang } from './schema';
+import { STRINGS } from './strings';
+
+export interface ProjectSelection {
+    featured: Project[];
+    others: Project[];
+}
+
+export interface ProjectLink {
+    label: string;
+    href: string;
+}
+
+const LINK_FIELDS = ['liveUrl', 'siteUrl', 'demoUrl', 'downloadUrl', 'href'] as const;
+
+/** Splits the site's projects for a page; `null` when none of the chosen ones exist any more. */
+export function selectProjects(projectIds: readonly string[]): ProjectSelection | null {
+    const featured = projectIds
+        .map(id => projects.find(project => project.id === id))
+        .filter(project => project !== undefined);
+    if (featured.length === 0) return null;
+    return { featured, others: projects.filter(project => !featured.includes(project)) };
+}
+
+export function localizeProject(project: Project, lang: Lang): Project {
+    const translation = lang === 'tr' ? projectsTr[project.id] : undefined;
+    if (!translation) return project;
+    return {
+        ...project,
+        description: translation.description,
+        ...(project.status && { status: translation.status ?? project.status }),
+        ...(project.preview && {
+            preview: {
+                ...project.preview,
+                images: project.preview.images.map((image, i) => ({
+                    ...image,
+                    alt: translation.previewAlts?.[i] ?? image.alt,
+                })),
+            },
+        }),
+    };
+}
+
+export function localizeProfile(lang: Lang): { name: string; role: string; bio: string } {
+    const { role, bio } = lang === 'tr' ? profileTr : profile;
+    return { name: profile.name, role, bio };
+}
+
+export function projectLinks(project: Project, lang: Lang): ProjectLink[] {
+    return LINK_FIELDS.flatMap(field => {
+        const href = project[field];
+        return href ? [{ label: STRINGS[lang][field], href }] : [];
+    });
+}

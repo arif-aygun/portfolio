@@ -1,0 +1,150 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import ForPage, { metadata } from '@/app/for/[slug]/page';
+import { ThemeProvider } from '@/components/providers/theme-provider';
+import { TailoredPage } from '@/components/tailored/TailoredPage';
+import { getStore, type ApplicationStore } from '@/lib/tailored/store';
+import { selectProjects } from '@/lib/tailored/view';
+import { application } from './fixtures';
+
+vi.mock('next/navigation', () => ({
+    redirect: vi.fn((url: string) => { throw new Error(`REDIRECT ${url}`); }),
+}));
+vi.mock('@/lib/tailored/store', () => ({ getStore: vi.fn() }));
+
+const props = {
+    defaultLang: 'tr' as const,
+    focus: { tr: 'Backend ve Mobil', en: 'Backend & Mobile' },
+    intro: { tr: 'Türkçe giriş.', en: 'English intro.' },
+    ...selectProjects(['lanista', 'crema', 'midnight-guardian'])!,
+};
+
+beforeEach(() => {
+    localStorage.clear();
+    HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    HTMLDialogElement.prototype.close = function () { this.open = false; };
+});
+afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+});
+
+const h2s = () => screen.getAllByRole('heading', { level: 2 }).map(h => h.textContent);
+
+test('opens in the language of the application', () => {
+    render(<TailoredPage {...props} />);
+    expect(screen.getByRole('main').lang).toBe('tr');
+    expect(screen.getByText('Backend ve Mobil')).toBeTruthy();
+    expect(screen.getByText('Türkçe giriş.')).toBeTruthy();
+    expect(screen.queryByText('English intro.')).toBeNull();
+    expect(h2s()).toEqual(['Lanista', 'Crema App', 'Midnight Guardian', 'Diğer projeler']);
+});
+
+test('the language button switches every text and is not remembered', () => {
+    render(<TailoredPage {...props} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Read in English' }));
+    expect(screen.getByRole('main').lang).toBe('en');
+    expect(screen.getByText('English intro.')).toBeTruthy();
+    expect(screen.queryByText('Türkçe giriş.')).toBeNull();
+    expect(h2s().at(-1)).toBe('Other projects');
+    expect(screen.getByText(/In Closed Beta/)).toBeTruthy();
+    expect(localStorage.length).toBe(0);
+});
+
+test('the name is the only main heading', () => {
+    render(<TailoredPage {...props} />);
+    expect(screen.getAllByRole('heading', { level: 1 }).map(h => h.textContent)).toEqual(['Arif Aygun']);
+});
+
+test('other projects show only their name until opened', () => {
+    const { container } = render(<TailoredPage {...props} />);
+    const items = [...container.querySelectorAll('details')];
+    expect(items).toHaveLength(8);
+    expect(items.every(item => !item.open)).toBe(true);
+    expect(items[0].querySelector('summary')!.textContent).toBe('TSP Solver');
+    expect(within(items[0]).getByText(/Traveling Salesman Problem/)).toBeTruthy();
+    expect(within(items[0]).getByText('Kaynak kod').closest('a')!.href).toContain('Logistic-Route-Optimizer');
+});
+
+test('saved texts are shown as plain text', () => {
+    render(<TailoredPage {...props} intro={{ tr: '<b>kalın</b>', en: 'x' }} />);
+    expect(screen.getByText('<b>kalın</b>')).toBeTruthy();
+});
+
+test('only projects with screenshots have a gallery, in the chosen language', () => {
+    render(<TailoredPage {...props} />);
+    const buttons = screen.getAllByRole('button', { name: /Galeriyi aç/ });
+    expect(buttons).toHaveLength(2);
+    fireEvent.click(buttons[1]);
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText('Crema App')).toBeTruthy();
+    expect(within(dialog).getByLabelText('Önizlemeyi kapat')).toBeTruthy();
+    fireEvent.click(within(dialog).getByLabelText('Önizlemeyi kapat'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+test('links back to the full portfolio', () => {
+    render(<TailoredPage {...props} />);
+    expect(screen.getByText('Tüm portfolyoyu gör').closest('a')!.getAttribute('href')).toBe('/');
+});
+
+test('opens inside the site layout when the browser blocks storage', () => {
+    vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => { throw new DOMException('denied', 'SecurityError'); });
+    render(<ThemeProvider><TailoredPage {...props} /></ThemeProvider>);
+    expect(screen.getByText('Türkçe giriş.')).toBeTruthy();
+});
+
+test('the server HTML already contains the content', () => {
+    const html = renderToString(<TailoredPage {...props} />);
+    for (const text of ['Türkçe giriş.', 'Lanista', 'Crema App', 'Midnight Guardian']) expect(html).toContain(text);
+});
+
+const useStore = (get: ApplicationStore['get']) => vi.mocked(getStore).mockReturnValue({ get } as ApplicationStore);
+const open = (slug: string) => ForPage({ params: Promise.resolve({ slug }) });
+
+test('shows a saved application', async () => {
+    useStore(async () => application);
+    render(await open(application.slug));
+    expect(screen.getByText('Kısa giriş.')).toBeTruthy();
+    expect(h2s().slice(0, 3)).toEqual(['Crema App', 'Lanista', 'Midnight Guardian']);
+});
+
+test.each(['ornek-sirket-k7d2mx%2C', 'ornek-sirket-k7d2mx)%3B', 'ornek-sirket-k7d2mx%E2%80%9D'])(
+    'opens although the link was pasted as %s', async slug => {
+        const get = vi.fn().mockResolvedValue(application);
+        useStore(get);
+        render(await open(slug));
+        expect(get).toHaveBeenCalledWith('ornek-sirket-k7d2mx');
+    });
+
+test('a broken percent code opens the home page', async () => {
+    await expect(open('ornek-sirket-k7d2mx%E0%A4%A')).rejects.toThrow('REDIRECT /');
+});
+
+test('a malformed address opens the home page without touching the store', async () => {
+    const get = vi.fn();
+    useStore(get);
+    await expect(open('bozuk')).rejects.toThrow('REDIRECT /');
+    expect(get).not.toHaveBeenCalled();
+});
+
+test('a missing page or one without any remaining project opens the home page', async () => {
+    useStore(async () => null);
+    await expect(open(application.slug)).rejects.toThrow('REDIRECT /');
+    useStore(async () => ({ ...application, projectIds: ['x', 'y', 'z'] }));
+    await expect(open(application.slug)).rejects.toThrow('REDIRECT /');
+});
+
+test('a storage failure is logged and opens the home page', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    useStore(async () => { throw new Error('down'); });
+    await expect(open(application.slug)).rejects.toThrow('REDIRECT /');
+    expect(logged).toHaveBeenCalled();
+});
+
+test('the page is hidden from search engines and its metadata is general', () => {
+    expect(metadata.robots).toEqual({ index: false, follow: false });
+    expect(JSON.stringify(metadata)).not.toMatch(/ornek|örnek|company/i);
+});
