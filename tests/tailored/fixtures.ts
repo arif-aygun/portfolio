@@ -10,7 +10,7 @@ export const input: CreateInput = {
     defaultLang: 'tr',
     focus: { tr: 'Backend ve Mobil', en: 'Backend & Mobile' },
     intro: { tr: 'Kısa giriş.', en: 'Short intro.' },
-    projectIds: ['crema', 'lanista', 'rise'],
+    projectIds: ['crema', 'lanista', 'midnight-guardian'],
 };
 
 export const application: Application = {

@@ -84,12 +84,12 @@ test('creates, lists, updates and deletes a page under one address', async () =>
 });
 
 test('rejects too few projects and saves nothing', async () => {
-    expect((await call('create_application', { ...input, projectIds: ['crema', 'rise'] })).isError).toBe(true);
+    expect((await call('create_application', { ...input, projectIds: ['crema', 'midnight-guardian'] })).isError).toBe(true);
     expect(await store.listSlugs()).toEqual([]);
 });
 
 test('names the valid ids when a project is unknown', async () => {
-    const res = await call('create_application', { ...input, projectIds: ['crema', 'rise', 'nope'] });
+    const res = await call('create_application', { ...input, projectIds: ['crema', 'midnight-guardian', 'nope'] });
     expect(res.isError).toBe(true);
     expect(res.text).toContain('payload-system');
 });

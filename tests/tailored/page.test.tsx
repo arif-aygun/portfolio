@@ -18,7 +18,7 @@ const props = {
     defaultLang: 'tr' as const,
     focus: { tr: 'Backend ve Mobil', en: 'Backend & Mobile' },
     intro: { tr: 'Türkçe giriş.', en: 'English intro.' },
-    ...selectProjects(['lanista', 'crema', 'rise'])!,
+    ...selectProjects(['lanista', 'crema', 'midnight-guardian'])!,
 };
 
 beforeEach(() => {
@@ -39,7 +39,7 @@ test('opens in the language of the application', () => {
     expect(screen.getByText('Backend ve Mobil')).toBeTruthy();
     expect(screen.getByText('Türkçe giriş.')).toBeTruthy();
     expect(screen.queryByText('English intro.')).toBeNull();
-    expect(h2s()).toEqual(['Lanista', 'Crema App', 'Rise App', 'Diğer projeler']);
+    expect(h2s()).toEqual(['Lanista', 'Crema App', 'Midnight Guardian', 'Diğer projeler']);
 });
 
 test('the language button switches every text and is not remembered', () => {
@@ -61,7 +61,7 @@ test('the name is the only main heading', () => {
 test('other projects show only their name until opened', () => {
     const { container } = render(<TailoredPage {...props} />);
     const items = [...container.querySelectorAll('details')];
-    expect(items).toHaveLength(9);
+    expect(items).toHaveLength(8);
     expect(items.every(item => !item.open)).toBe(true);
     expect(items[0].querySelector('summary')!.textContent).toBe('TSP Solver');
     expect(within(items[0]).getByText(/Traveling Salesman Problem/)).toBeTruthy();
@@ -98,7 +98,7 @@ test('opens inside the site layout when the browser blocks storage', () => {
 
 test('the server HTML already contains the content', () => {
     const html = renderToString(<TailoredPage {...props} />);
-    for (const text of ['Türkçe giriş.', 'Lanista', 'Crema App', 'Rise App']) expect(html).toContain(text);
+    for (const text of ['Türkçe giriş.', 'Lanista', 'Crema App', 'Midnight Guardian']) expect(html).toContain(text);
 });
 
 const useStore = (get: ApplicationStore['get']) => vi.mocked(getStore).mockReturnValue({ get } as ApplicationStore);
@@ -108,7 +108,7 @@ test('shows a saved application', async () => {
     useStore(async () => application);
     render(await open(application.slug));
     expect(screen.getByText('Kısa giriş.')).toBeTruthy();
-    expect(h2s().slice(0, 3)).toEqual(['Crema App', 'Lanista', 'Rise App']);
+    expect(h2s().slice(0, 3)).toEqual(['Crema App', 'Lanista', 'Midnight Guardian']);
 });
 
 test.each(['ornek-sirket-k7d2mx%2C', 'ornek-sirket-k7d2mx)%3B', 'ornek-sirket-k7d2mx%E2%80%9D'])(

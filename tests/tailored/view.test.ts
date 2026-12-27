@@ -8,9 +8,9 @@ const byId = (id: string) => projects.find(p => p.id === id)!;
 const crema = byId('crema');
 
 test('keeps the chosen order and leaves the rest in site order', () => {
-    const selection = selectProjects(['lanista', 'crema', 'rise'])!;
-    expect(selection.featured.map(p => p.id)).toEqual(['lanista', 'crema', 'rise']);
-    expect(selection.others).toHaveLength(9);
+    const selection = selectProjects(['lanista', 'crema', 'midnight-guardian'])!;
+    expect(selection.featured.map(p => p.id)).toEqual(['lanista', 'crema', 'midnight-guardian']);
+    expect(selection.others).toHaveLength(8);
     expect(selection.others[0].id).toBe('tsp-solver');
 });
 
@@ -45,7 +45,7 @@ test('lists only existing links, live site first and source last', () => {
         { label: 'Kaynak kod', href: 'https://github.com/arif-aygun/Logistic-Route-Optimizer' },
     ]);
     expect(projectLinks(byId('midnight-guardian'), 'en').map(l => l.label)).toEqual(['Download', 'Source code']);
-    expect(projectLinks(byId('rise'), 'en')).toEqual([]);
+    expect(projectLinks({ ...byId('tsp-solver'), liveUrl: undefined, href: undefined }, 'en')).toEqual([]);
 });
 
 test('both languages define the same strings', () => {

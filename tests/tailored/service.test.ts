@@ -28,7 +28,7 @@ test('create saves a versioned record that can be read back', async () => {
 });
 
 test('create rejects unknown projects, names the valid ids and saves nothing', async () => {
-    const attempt = createApplication(store, { ...input, projectIds: ['crema', 'rise', 'nope'] });
+    const attempt = createApplication(store, { ...input, projectIds: ['crema', 'midnight-guardian', 'nope'] });
     await expect(attempt).rejects.toBeInstanceOf(ApplicationError);
     await expect(attempt).rejects.toThrow(/nope[\s\S]*crema/);
     expect(await store.listSlugs()).toEqual([]);
@@ -48,10 +48,10 @@ test('update rejects unknown projects', async () => {
 });
 
 test('the intro can still be updated after a project left the site', async () => {
-    await store.put({ ...application, projectIds: ['gone', 'crema', 'rise'] }, { overwrite: false });
+    await store.put({ ...application, projectIds: ['gone', 'crema', 'midnight-guardian'] }, { overwrite: false });
     const updated = await updateApplication(store, { slug: application.slug, intro: { tr: 'Yeni.', en: 'New.' } });
     expect(updated.intro.en).toBe('New.');
-    expect(updated.projectIds).toEqual(['gone', 'crema', 'rise']);
+    expect(updated.projectIds).toEqual(['gone', 'crema', 'midnight-guardian']);
 });
 
 test('update and delete explain a missing or malformed slug', async () => {

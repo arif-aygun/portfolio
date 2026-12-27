@@ -3,7 +3,7 @@ import { projects } from '@/data/portfolio';
 import { profileTr, projectsTr } from '@/data/portfolio.tr';
 
 const IDS = [
-    'tsp-solver', 'letmeclick', 'dengimi', 'rise', 'crema', 'inventory-system',
+    'tsp-solver', 'letmeclick', 'dengimi', 'crema', 'inventory-system',
     'midnight-guardian', 'base-genius', 'mes-chatbot', 'charityzone', 'payload-system', 'lanista',
 ];
 

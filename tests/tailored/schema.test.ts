@@ -7,7 +7,7 @@ const valid = {
     defaultLang: 'tr',
     focus: { tr: 'Backend ve Mobil', en: 'Backend & Mobile' },
     intro: { tr: 'Kısa giriş.', en: 'Short intro.' },
-    projectIds: ['crema', 'lanista', 'rise'],
+    projectIds: ['crema', 'lanista', 'midnight-guardian'],
 };
 
 test('accepts a complete input and one at the limits', () => {

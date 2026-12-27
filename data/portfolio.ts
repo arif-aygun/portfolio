@@ -87,14 +87,6 @@ export const projects: Project[] = [
         }
     },
     {
-        id: "rise",
-        title: "Rise App",
-        description: "Private mobile social app in active development, focused on meaningful daily connection rituals and a calm, intentional user experience.",
-        tags: ["React Native", "Expo", "TypeScript", "Fastify", "Supabase"],
-        status: "In Active Development (Private)",
-        category: "Mobile"
-    },
-    {
         id: "crema",
         title: "Crema App",
         description: "Mobile app that turns coffee reels into structured brew recipes with ingredients, ordered steps, and timers using a multi-provider AI extraction pipeline with source-language output and on-demand translation.",
