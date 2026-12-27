@@ -7,6 +7,8 @@ export type Localized = Record<Lang, string>;
 const text = (max: number) => z.string().trim().min(1).max(max);
 const localized = (max: number) => z.strictObject({ tr: text(max), en: text(max) });
 
+const workItems = z.array(text(180)).min(1).max(3);
+
 const MIN_PROJECTS = 3;
 const MAX_PROJECTS = 5;
 
@@ -21,8 +23,8 @@ const fields = {
         .max(MAX_PROJECTS)
         .refine(ids => new Set(ids).size === ids.length, 'Each project can appear only once')
         .describe('3 to 5 project ids from list_projects, most relevant first.'),
-    projectTexts: z.record(z.string(), localized(320)).optional()
-        .describe('Optional text per chosen project id, 1-2 sentences in each language, that replaces its general description on this page.'),
+    projectWork: z.record(z.string(), z.strictObject({ tr: workItems, en: workItems })).optional()
+        .describe('Optional 1-3 short work items per chosen project id, in each language, that replace its general list on this page.'),
 };
 
 const slug = z.string().describe('The last part of the page address, such as ornek-sirket-k7d2mx.');
@@ -31,6 +33,8 @@ export const createInputSchema = z.strictObject(fields);
 export const updateInputSchema = z.strictObject(fields).partial().extend({ slug });
 export const applicationSchema = z.strictObject({
     ...fields,
+    /** Earlier form of projectWork: one text per project. Read, no longer written. */
+    projectTexts: z.record(z.string(), localized(320)).optional(),
     version: z.literal(1),
     slug,
     createdAt: z.iso.datetime(),

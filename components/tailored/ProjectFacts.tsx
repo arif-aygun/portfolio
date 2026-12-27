@@ -1,17 +1,25 @@
+import type { ReactNode } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import type { Project } from '@/data/portfolio';
 import type { Lang } from '@/lib/tailored/schema';
 import { projectLinks } from '@/lib/tailored/view';
 
-/** Description, tags and links, in the colors of the surrounding card. */
-export function ProjectFacts({ project, lang, tagStyle }: { project: Project; lang: Lang; tagStyle: string }) {
+interface ProjectFactsProps {
+    project: Project;
+    lang: Lang;
+    tagStyle: string;
+    children?: ReactNode;
+}
+
+/** Description (or the given body), tags and links, in the colors of the surrounding card. */
+export function ProjectFacts({ project, lang, tagStyle, children }: ProjectFactsProps) {
     const links = projectLinks(project, lang);
     return (
         <>
-            <p className="leading-relaxed">{project.description}</p>
+            {children ?? <p className="leading-relaxed text-[var(--lp-fg)]">{project.description}</p>}
             <ul className="mt-4 flex flex-wrap gap-1.5">
                 {project.tags.map(tag => (
-                    <li key={tag} className={`rounded-sm border px-2 py-0.5 font-mono text-xs ${tagStyle}`}>{tag}</li>
+                    <li key={tag} className={`rounded-sm border px-2 py-0.5 text-sm ${tagStyle}`}>{tag}</li>
                 ))}
             </ul>
             {links.length > 0 && (

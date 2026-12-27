@@ -80,7 +80,7 @@ Bu ayarlar yokken süresi dolan sayfa bir sonraki deploy'a kadar açık kalır.
 
 ## Başvuru sayfaları
 
-Bir iş başvurusuna özel portfolyo linki: `https://www.arifaygun.com/for/<şirket>-<kod>`. İlgili 3-5 proje ayrıntılı olarak üstte, diğerleri adı ve tek cümlesiyle altta görünür. Sayfa Türkçe ve İngilizcedir, ilanın dilinde açılır.
+Bir iş başvurusuna özel portfolyo linki: `https://www.arifaygun.com/for/<şirket>-<kod>`. İlgili 3-5 proje ayrıntılı olarak üstte, diğerleri adı ve tek cümlesiyle altta görünür. Ardından deneyim, beceriler ve eğitim gelir. Sayfa Türkçe ve İngilizcedir, ilanın dilinde açılır.
 
 ### Kullanım
 
@@ -88,7 +88,7 @@ Konektör bağlıyken claude.ai'da ya da telefonda ilanı verip şunu yaz:
 
 > Bu ilana başvuracağım, portfolyo sayfamı hazırla.
 
-Claude proje bilgilerini okur, projeleri seçer, giriş cümlesini ve seçilen projelerin ilana uygun metinlerini iki dilde yazar ve gösterir. Onaylarsan sayfayı kaydedip linki verir. Kayıt hemen yayına girer, deploy gerekmez.
+Claude proje bilgilerini okur, projeleri seçer, giriş cümlesini ve seçilen projelerde yaptıklarını ilana göre iki dilde yazar ve gösterir. Onaylarsan sayfayı kaydedip linki verir. Kayıt hemen yayına girer, deploy gerekmez.
 
 | Araç | Ne yapar |
 |---|---|
@@ -102,7 +102,7 @@ Claude proje bilgilerini okur, projeleri seçer, giriş cümlesini ve seçilen p
 
 ### Proje bilgileri
 
-Claude'un ilana göre metin yazarken kullandığı ayrıntılar repoda değil, private Blob deposunda `knowledge/` altında durur. Hiçbir sayfa bunları göstermez, yalnızca onayladığın cümleler başvuru sayfasına girer. Sitede herkesin gördüğü kısa metinler `data/portfolio.ts` ve `data/portfolio.tr.ts` içindedir.
+Claude'un ilana göre metin yazarken kullandığı ayrıntılar repoda değil, private Blob deposunda `knowledge/` altında durur. Hiçbir sayfa bunları göstermez, yalnızca onayladığın cümleler başvuru sayfasına girer. Sitede herkesin gördüğü kısa metinler `data/portfolio.ts` ve `data/portfolio.tr.ts` içindedir. Projelerdeki problem ve "ne yaptım" maddeleri `data/project-details.ts`, deneyim, beceri ve eğitim `data/resume.ts` içindedir. Telefon numarası gibi kişisel bilgileri buralara yazma.
 
 Bir projeye yenilik eklediğinde Claude'a şunu yazman yeterli, deploy gerekmez:
 

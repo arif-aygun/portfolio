@@ -9,8 +9,8 @@ import { ProjectFacts } from './ProjectFacts';
 export function OtherProjects({ projects, lang }: { projects: Project[]; lang: Lang }) {
     if (projects.length === 0) return null;
     return (
-        <section className="mt-4">
-            <h2 className="mb-4 text-2xl font-bold">{STRINGS[lang].otherProjects}</h2>
+        <section className="mt-6">
+            <h2 className="mb-5 font-space-grotesk text-2xl font-bold">{STRINGS[lang].otherProjects}</h2>
             <div className="grid items-start gap-3 sm:grid-cols-2">
                 {projects.map(project => {
                     const style = getProjectStyle(project.category);
@@ -19,11 +19,11 @@ export function OtherProjects({ projects, lang }: { projects: Project[]; lang: L
                             <summary className="flex cursor-pointer list-none items-start justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
                                 <span className="min-w-0">
                                     <span className="block font-space-grotesk font-bold">{project.title}</span>
-                                    <span className="mt-0.5 block text-sm">{project.summary}</span>
+                                    <span className="mt-0.5 block text-[15px] text-[var(--lp-fg)]">{project.summary}</span>
                                 </span>
                                 <ChevronDown size={18} aria-hidden className="mt-0.5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
                             </summary>
-                            <div className="max-w-[65ch] px-4 pb-4 text-sm">
+                            <div className="max-w-[65ch] px-4 pb-4">
                                 <ProjectFacts project={project} lang={lang} tagStyle={style.tagStyle} />
                             </div>
                         </details>

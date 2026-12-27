@@ -1,6 +1,16 @@
 import type { Lang } from './schema';
 
 export interface UiStrings {
+    /** Name of the page menu. */
+    sections: string;
+    projects: string;
+    experience: string;
+    skills: string;
+    education: string;
+    problem: string;
+    whatIDid: string;
+    /** Used instead of whatIDid for team projects. */
+    myPart: string;
     otherProjects: string;
     fullPortfolio: string;
     status: string;
@@ -20,6 +30,14 @@ export interface UiStrings {
 
 export const STRINGS: Record<Lang, UiStrings> = {
     en: {
+        sections: 'Sections',
+        projects: 'Projects',
+        experience: 'Experience',
+        skills: 'Skills',
+        education: 'Education',
+        problem: 'Problem',
+        whatIDid: 'What I did',
+        myPart: 'My part',
         otherProjects: 'Other projects',
         fullPortfolio: 'See the full portfolio',
         status: 'Status',
@@ -36,6 +54,14 @@ export const STRINGS: Record<Lang, UiStrings> = {
         switchLanguage: 'Türkçe oku',
     },
     tr: {
+        sections: 'Bölümler',
+        projects: 'Projeler',
+        experience: 'Deneyim',
+        skills: 'Beceriler',
+        education: 'Eğitim',
+        problem: 'Problem',
+        whatIDid: 'Ne yaptım',
+        myPart: 'Benim payım',
         otherProjects: 'Diğer projeler',
         fullPortfolio: 'Tüm portfolyoyu gör',
         status: 'Durum',
