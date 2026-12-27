@@ -43,7 +43,7 @@ export const projectsTr: Record<string, ProjectTranslation> = {
         ],
     },
     'inventory-system': {
-        description: "Object-Oriented Analysis (OOAD) ilkelerine sıkı sıkıya bağlı kalınarak tasarlandı. Ürün sınıflandırması için Inheritance, database abstraction için Interface kullanıyor.",
+        description: "Nesne tabanlı analiz ve tasarım (OOAD) ilkelerine sıkı sıkıya bağlı kalınarak tasarlandı. Ürün sınıflandırması için Inheritance, database abstraction için Interface kullanıyor.",
     },
     'midnight-guardian': {
         description: "Etkinlik takibi ve odaklı çalışma oturumları için Windows API ile entegre çalışan gerçek zamanlı üretkenlik aracı.",
