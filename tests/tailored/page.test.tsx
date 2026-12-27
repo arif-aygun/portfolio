@@ -64,7 +64,7 @@ test('other projects show only their name until opened', () => {
     expect(items).toHaveLength(9);
     expect(items.every(item => !item.open)).toBe(true);
     expect(items[0].querySelector('summary')!.textContent).toBe('TSP Solver');
-    expect(within(items[0]).getByText(/Gezgin Satıcı/)).toBeTruthy();
+    expect(within(items[0]).getByText(/Traveling Salesman Problem/)).toBeTruthy();
     expect(within(items[0]).getByText('Kaynak kod').closest('a')!.href).toContain('Logistic-Route-Optimizer');
 });
 
