@@ -1,7 +1,7 @@
 export const profile = {
     name: "Arif Aygun",
     role: "Full Stack Developer",
-    bio: "Computer Engineering student at [GTU](https://www.gtu.edu.tr|Gebze Technical University) specializing in Backend Infrastructure, Decentralized Systems, and Interactive Experiences.",
+    bio: "Computer Engineering student at [GTU](https://www.gtu.edu.tr|Gebze Technical University) specializing in Backend Infrastructure and Interactive Experiences.",
     social: {
         github: "https://github.com/arif-aygun",
         linkedin: "https://linkedin.com/in/ahmetarifaygun",
