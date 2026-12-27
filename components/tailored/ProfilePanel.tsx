@@ -1,4 +1,5 @@
-import { Github, Linkedin, Mail } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight, Github, Linkedin, Mail } from 'lucide-react';
 import { profile as siteProfile } from '@/data/portfolio';
 import type { UiStrings } from '@/lib/tailored/strings';
 
@@ -44,6 +45,10 @@ export function ProfilePanel({ profile, strings }: ProfilePanelProps) {
                     ))}
                 </ul>
             </nav>
+            <Link href="/" className="mt-4 hidden min-h-11 items-center gap-2 px-6 lg:inline-flex font-semibold underline underline-offset-4">
+                {strings.fullPortfolio}
+                <ArrowRight size={16} aria-hidden />
+            </Link>
         </div>
     );
 }

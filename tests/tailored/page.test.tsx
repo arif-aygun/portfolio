@@ -73,12 +73,12 @@ test('other projects show their name and one sentence until opened', () => {
     expect(within(items[0]).getByText('Kaynak kod').closest('a')!.href).toContain('Logistic-Route-Optimizer');
 });
 
-test('a chosen project shows its problem and the work, a team project only his part', () => {
+test('a chosen project shows one sentence, the work done and its technologies; a team project says so', () => {
     render(<TailoredPage {...props} />);
-    expect(article('Crema App').getByText('Ne yaptım')).toBeTruthy();
-    expect(article('Crema App').getByText(/durdurup sarmadan/)).toBeTruthy();
-    expect(article('Lanista').getByText('Benim payım')).toBeTruthy();
-    expect(article('Lanista').getByText('Backend · Şub – May 2026')).toBeTruthy();
+    expect(article('Crema App').getByText('Kahve videolarını adım adım tariflere dönüştüren mobil uygulama.')).toBeTruthy();
+    expect(article('Crema App').getByText(/kapalı betaya çıkardım/)).toBeTruthy();
+    expect(article('Crema App').getByText('React Native, Expo, Node.js, Express, Prisma')).toBeTruthy();
+    expect(article('Lanista').getByText('Ekip projesi, backend · Şub – May 2026')).toBeTruthy();
 });
 
 test('work written for the ad replaces the general one, in both languages', () => {
@@ -123,7 +123,9 @@ test('only projects with screenshots have a gallery, in the chosen language', ()
 
 test('links back to the full portfolio', () => {
     render(<TailoredPage {...props} />);
-    expect(screen.getByText('Tüm portfolyoyu gör').closest('a')!.getAttribute('href')).toBe('/');
+    const links = screen.getAllByRole('link', { name: 'Tüm portfolyoyu gör' });
+    expect(links.length).toBeGreaterThan(0);
+    for (const link of links) expect(link.getAttribute('href')).toBe('/');
 });
 
 test('opens inside the site layout when the browser blocks storage', () => {

@@ -6,6 +6,7 @@ export interface ProjectDetails {
     team: boolean;
     /** Position, period or result, shown under the name. */
     context?: Localized;
+    /** Not shown on the page; the connector passes it to Claude for the intro. */
     problem: Localized;
     work: Localized<string[]>;
 }
@@ -131,7 +132,7 @@ export const projectDetails: Record<string, ProjectDetails> = {
     },
     lanista: {
         team: true,
-        context: { tr: "Backend · Şub – May 2026", en: "Backend · Feb – May 2026" },
+        context: { tr: "Ekip projesi, backend · Şub – May 2026", en: "Team project, backend · Feb – May 2026" },
         problem: {
             tr: "Dövüşler hızlı oynanmalı, sonuçları ise sonradan değiştirilememeli.",
             en: "Fights have to run fast, yet nobody should be able to change the results afterwards.",

@@ -7,10 +7,6 @@ export interface UiStrings {
     experience: string;
     skills: string;
     education: string;
-    problem: string;
-    whatIDid: string;
-    /** Used instead of whatIDid for team projects. */
-    myPart: string;
     otherProjects: string;
     fullPortfolio: string;
     status: string;
@@ -35,9 +31,6 @@ export const STRINGS: Record<Lang, UiStrings> = {
         experience: 'Experience',
         skills: 'Skills',
         education: 'Education',
-        problem: 'Problem',
-        whatIDid: 'What I did',
-        myPart: 'My part',
         otherProjects: 'Other projects',
         fullPortfolio: 'See the full portfolio',
         status: 'Status',
@@ -59,9 +52,6 @@ export const STRINGS: Record<Lang, UiStrings> = {
         experience: 'Deneyim',
         skills: 'Beceriler',
         education: 'Eğitim',
-        problem: 'Problem',
-        whatIDid: 'Ne yaptım',
-        myPart: 'Benim payım',
         otherProjects: 'Diğer projeler',
         fullPortfolio: 'Tüm portfolyoyu gör',
         status: 'Durum',

@@ -45,7 +45,7 @@ export function TailoredPage({ defaultLang, focus, intro, projectWork, featured,
         <main
             lang={lang}
             data-theme={theme}
-            className="min-h-[100dvh] bg-[var(--lp-bg)] text-[var(--lp-fg)] [overflow-wrap:anywhere]"
+            className="min-h-[100dvh] bg-[var(--lp-bg)] text-[var(--lp-fg)] [overflow-wrap:anywhere] [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-[var(--lp-fg)]"
             style={GRID_BACKGROUND}
         >
             <div className="mx-auto max-w-[1280px] px-4 pb-16 pt-4 sm:px-8 lg:pb-24">
@@ -67,14 +67,15 @@ export function TailoredPage({ defaultLang, focus, intro, projectWork, featured,
                 <div className="grid gap-8 lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start lg:gap-12">
                     <ProfilePanel profile={localizeProfile(lang)} strings={strings} />
 
-                    <div className="grid min-w-0 gap-6">
+                    {/* Covers the grid lines so they do not run through the text. */}
+                    <div className="-mx-4 grid min-w-0 gap-6 bg-[var(--lp-bg)] px-4 sm:mx-0 sm:px-0 lg:-mx-6 lg:-mt-4 lg:px-6 lg:pb-6 lg:pt-4">
                         <div className="mb-2 max-w-[60ch]">
                             <p className="font-space-grotesk text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{focus[lang]}</p>
                             <p className="mt-3 text-lg leading-relaxed">{intro[lang]}</p>
                         </div>
 
-                        <section id="projects" className="grid min-w-0 scroll-mt-8 gap-6">
-                            <h2 className="font-space-grotesk text-2xl font-bold">{strings.projects}</h2>
+                        <section id="projects" className="min-w-0 scroll-mt-8">
+                            <h2 className="mb-5 font-space-grotesk text-2xl font-bold">{strings.projects}</h2>
                             {shown.map(project => (
                                 <FeaturedProject
                                     key={project.id}

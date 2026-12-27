@@ -17,7 +17,7 @@ const WRITING_RULES = `Write focus, intro and project work in Turkish and Englis
 In Turkish, use the term Turkish job ads use, often Turkish ("nesne yönelimli", "kimlik doğrulama", "gerçek zamanlı", "nesne tespiti"). Keep the English term where a translation would sound odd ("backend", "pipeline", "off-chain", "Traveling Salesman Problem").
 Set defaultLang to the language of the job ad. If there is no ad, ask the user.
 Pick 3 to 5 projects, most relevant first. Read get_project_knowledge first and judge by what was built, not by category alone.
-The page shows each chosen project with its problem and the work done in it, then experience, skills and education. Only the work items change per page.
+The page shows each chosen project with one sentence, the work done and its technologies, then experience, skills and education. Only the work items change per page.
 For each chosen project write a projectWork entry: 1-3 short items in first person past tense ("geliştirdim", "Developed"), the ones that matter most for this job first. Without an entry the general list is shown.
 Start from the project's own work items. Knowledge may add technical detail to them. In projects with team: true, knowledge describes the whole product: never turn it into something the user did personally unless a work item says so or the user confirms it.
 Never claim a share of a project ("I built nearly all of the backend").
