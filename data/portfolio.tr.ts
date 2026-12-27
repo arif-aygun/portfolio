@@ -7,7 +7,7 @@ export interface ProjectTranslation {
 
 export const profileTr = {
     role: "Full Stack Developer",
-    bio: "[GTÜ](https://www.gtu.edu.tr|Gebze Teknik Üniversitesi) Bilgisayar Mühendisliği öğrencisi. Backend altyapısı ve etkileşimli deneyimler üzerine çalışıyor.",
+    bio: "[GTÜ](https://www.gtu.edu.tr|Gebze Teknik Üniversitesi) Bilgisayar Mühendisliği öğrencisi. Backend ağırlıklı çalışıyor, web ve mobil uygulamalar geliştiriyor.",
 };
 
 /** Turkish texts by project id. Titles, technology tags and terms without a common Turkish name stay in English. */
