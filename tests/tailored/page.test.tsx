@@ -4,6 +4,7 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import ForPage, { metadata } from '@/app/for/[slug]/page';
 import { ThemeProvider } from '@/components/providers/theme-provider';
+import { PreviewThumb } from '@/components/landing/PreviewThumb';
 import { TailoredPage } from '@/components/tailored/TailoredPage';
 import { getStore, type ApplicationStore } from '@/lib/tailored/store';
 import { selectProjects } from '@/lib/tailored/view';
@@ -188,4 +189,12 @@ test('a storage failure is logged and opens the home page', async () => {
 test('the page is hidden from search engines and its metadata is general', () => {
     expect(metadata.robots).toEqual({ index: false, follow: false });
     expect(JSON.stringify(metadata)).not.toMatch(/ornek|örnek|company/i);
+});
+
+test.each(['phone', 'browser'] as const)('a %s preview loads images sized for a small thumbnail', kind => {
+    const image = { src: '/projects/sample.webp', alt: '', caption: '' };
+    const { container } = render(<PreviewThumb preview={{ kind, images: [image, { ...image, src: '/projects/sample-2.webp' }] }} small />);
+    const sizes = [...container.querySelectorAll('img')].map(img => parseInt(img.sizes, 10));
+    expect(sizes.length).toBeGreaterThan(0);
+    expect(Math.max(...sizes)).toBeLessThanOrEqual(140);
 });

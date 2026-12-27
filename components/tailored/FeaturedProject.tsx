@@ -21,24 +21,23 @@ export function FeaturedProject({ project, lang, work, onOpenGallery }: Featured
     const strings = STRINGS[lang];
     const details = projectDetails[project.id];
     const context = [details.context?.[lang], project.status].filter(Boolean).join(' · ');
-    const columns = project.preview ? 'xl:grid-cols-[minmax(0,1fr)_360px]' : '';
 
     return (
-        <article className={`grid items-start gap-6 p-5 sm:p-6 ${columns} ${style.bg} ${style.border} ${style.shape} ${style.textColor}`}>
+        <article className={`p-5 sm:p-6 ${style.bg} ${style.border} ${style.shape} ${style.textColor}`}>
             {project.preview && (
                 <button
                     type="button"
                     onClick={onOpenGallery}
                     aria-label={`${strings.openGallery}: ${project.title}`}
-                    className="relative block w-full cursor-zoom-in rounded-lg xl:order-last"
+                    className="relative float-right mb-2 ml-4 block w-20 cursor-zoom-in rounded-lg sm:w-[140px]"
                 >
-                    <PreviewThumb preview={project.preview} large />
-                    <span className="absolute bottom-2 right-2 rounded-md bg-black/70 p-1.5 text-white">
-                        <Maximize2 size={14} aria-hidden />
+                    <PreviewThumb preview={project.preview} small />
+                    <span className="absolute bottom-1 right-1 rounded bg-black/70 p-1 text-white">
+                        <Maximize2 size={12} aria-hidden />
                     </span>
                 </button>
             )}
-            <div className="min-w-0">
+            <div>
                 <h3 className="font-space-grotesk text-2xl font-bold leading-tight sm:text-3xl">{project.title}</h3>
                 {context && <p className="mt-1 text-sm font-semibold">{context}</p>}
                 <ProjectFacts project={project} lang={lang} tagStyle={style.tagStyle}>
