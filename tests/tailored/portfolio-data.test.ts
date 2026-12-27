@@ -15,6 +15,8 @@ test.each(projects)('$title has a complete Turkish translation', p => {
     const tr = projectsTr[p.id];
     expect(tr.description.trim()).not.toBe('');
     expect(tr.description).not.toBe(p.description);
+    expect(tr.summary.trim()).not.toBe('');
+    for (const summary of [tr.summary, p.summary]) expect(summary.length).toBeLessThanOrEqual(80);
     expect(Boolean(tr.status)).toBe(Boolean(p.status));
     expect(tr.previewAlts?.length ?? 0).toBe(p.preview?.images.length ?? 0);
 });

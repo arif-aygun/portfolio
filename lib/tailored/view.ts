@@ -29,6 +29,7 @@ export function localizeProject(project: Project, lang: Lang): Project {
     if (!translation) return project;
     return {
         ...project,
+        summary: translation.summary,
         description: translation.description,
         ...(project.status && { status: translation.status ?? project.status }),
         ...(project.preview && {

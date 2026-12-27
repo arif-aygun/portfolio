@@ -21,6 +21,8 @@ const fields = {
         .max(MAX_PROJECTS)
         .refine(ids => new Set(ids).size === ids.length, 'Each project can appear only once')
         .describe('3 to 5 project ids from list_projects, most relevant first.'),
+    projectTexts: z.record(z.string(), localized(320)).optional()
+        .describe('Optional text per chosen project id, 1-2 sentences in each language, that replaces its general description on this page.'),
 };
 
 const slug = z.string().describe('The last part of the page address, such as ornek-sirket-k7d2mx.');
@@ -35,6 +37,24 @@ export const applicationSchema = z.strictObject({
     updatedAt: z.iso.datetime(),
 });
 
+const knowledgeFields = {
+    projectId: z.string().describe('A project id from list_projects.'),
+    text: text(20_000).describe('Everything worth knowing about the project, as plain text or Markdown.'),
+};
+
+export const saveKnowledgeInputSchema = z.strictObject({
+    ...knowledgeFields,
+    updatedAt: z.string().optional()
+        .describe('The updatedAt that get_project_knowledge returned. Leave out only when nothing is saved yet.'),
+});
+export const knowledgeSchema = z.strictObject({
+    ...knowledgeFields,
+    version: z.literal(1),
+    updatedAt: z.iso.datetime(),
+});
+
+export type SaveKnowledgeInput = z.infer<typeof saveKnowledgeInputSchema>;
+export type Knowledge = z.infer<typeof knowledgeSchema>;
 export type CreateInput = z.infer<typeof createInputSchema>;
 export type UpdateInput = z.infer<typeof updateInputSchema>;
 export type Application = z.infer<typeof applicationSchema>;

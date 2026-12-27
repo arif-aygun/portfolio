@@ -87,3 +87,22 @@ test('an invalid record reads as missing and only its slug is logged', async () 
 test('links use the www address', () => {
     expect(applicationUrl('ornek-sirket-k7d2mx')).toBe('https://www.arifaygun.com/for/ornek-sirket-k7d2mx');
 });
+
+test('texts can only be written for the chosen projects', async () => {
+    const text = { tr: 'Metin.', en: 'Text.' };
+    await expect(createApplication(store, { ...input, projectTexts: { charityzone: text } })).rejects.toThrow(/charityzone/);
+    expect(await store.listSlugs()).toEqual([]);
+});
+
+test('updating one project text keeps the others', async () => {
+    const text = { tr: 'Metin.', en: 'Text.' };
+    const changed = { tr: 'Yeni.', en: 'New.' };
+    const { slug } = await createApplication(store, { ...input, projectTexts: { crema: text, lanista: text } });
+    const updated = await updateApplication(store, { slug, projectTexts: { crema: changed } });
+    expect(updated.projectTexts).toEqual({ crema: changed, lanista: text });
+});
+
+test('records saved before project texts existed still open', async () => {
+    await store.put(application, { overwrite: false });
+    expect(await readApplication(store, application.slug)).toEqual(application);
+});

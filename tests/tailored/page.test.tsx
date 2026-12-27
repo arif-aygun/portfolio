@@ -58,14 +58,25 @@ test('the name is the only main heading', () => {
     expect(screen.getAllByRole('heading', { level: 1 }).map(h => h.textContent)).toEqual(['Arif Aygun']);
 });
 
-test('other projects show only their name until opened', () => {
+test('other projects show their name and one sentence until opened', () => {
     const { container } = render(<TailoredPage {...props} />);
     const items = [...container.querySelectorAll('details')];
     expect(items).toHaveLength(8);
     expect(items.every(item => !item.open)).toBe(true);
-    expect(items[0].querySelector('summary')!.textContent).toBe('TSP Solver');
-    expect(within(items[0]).getByText(/Traveling Salesman Problem/)).toBeTruthy();
+    const summary = items[0].querySelector('summary')!;
+    expect(within(summary).getByText('TSP Solver')).toBeTruthy();
+    expect(within(summary).getByText("Traveling Salesman Problem'i adım adım gösteren uygulama.")).toBeTruthy();
+    expect(within(items[0]).getByText(/Floyd-Warshall/)).toBeTruthy();
     expect(within(items[0]).getByText('Kaynak kod').closest('a')!.href).toContain('Logistic-Route-Optimizer');
+});
+
+test('a text written for the ad replaces the general one, in both languages', () => {
+    render(<TailoredPage {...props} projectTexts={{ crema: { tr: 'İlana göre Crema.', en: 'Crema for the ad.' } }} />);
+    expect(screen.getByText('İlana göre Crema.')).toBeTruthy();
+    expect(screen.queryByText(/Kahve videosunun linkinden/)).toBeNull();
+    expect(screen.getByText(/dövüştüğü arena/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Read in English' }));
+    expect(screen.getByText('Crema for the ad.')).toBeTruthy();
 });
 
 test('saved texts are shown as plain text', () => {
@@ -109,6 +120,12 @@ test('shows a saved application', async () => {
     render(await open(application.slug));
     expect(screen.getByText('Kısa giriş.')).toBeTruthy();
     expect(h2s().slice(0, 3)).toEqual(['Crema App', 'Lanista', 'Midnight Guardian']);
+});
+
+test('shows the project texts of a saved application', async () => {
+    useStore(async () => ({ ...application, projectTexts: { crema: { tr: 'Kayıtlı metin.', en: 'Saved text.' } } }));
+    render(await open(application.slug));
+    expect(screen.getByText('Kayıtlı metin.')).toBeTruthy();
 });
 
 test.each(['ornek-sirket-k7d2mx%2C', 'ornek-sirket-k7d2mx)%3B', 'ornek-sirket-k7d2mx%E2%80%9D'])(

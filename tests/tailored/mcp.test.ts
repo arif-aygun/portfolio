@@ -1,17 +1,20 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { projects } from '@/data/portfolio';
 import { createPortfolioMcpHandler } from '@/lib/tailored/mcp';
-import { createFileStore, type ApplicationStore } from '@/lib/tailored/store';
+import { createFileKnowledgeStore, createFileStore, type ApplicationStore, type KnowledgeStore } from '@/lib/tailored/store';
 import { input, tempDir } from './fixtures';
 
 const KEY = 'k'.repeat(43);
 let store: ApplicationStore;
+let knowledge: KnowledgeStore;
 let handler: (req: Request) => Promise<Response>;
 let logged: ReturnType<typeof vi.spyOn>;
 
 beforeEach(async () => {
-    store = createFileStore(await tempDir());
-    handler = createPortfolioMcpHandler(() => store, () => KEY);
+    const dir = await tempDir();
+    store = createFileStore(dir);
+    knowledge = createFileKnowledgeStore(dir);
+    handler = createPortfolioMcpHandler(() => store, () => knowledge, () => KEY);
     logged = vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 afterEach(() => vi.restoreAllMocks());
@@ -46,22 +49,26 @@ test.each([null, 'x'.repeat(43)])('answers 401 without revealing the tools for k
 
 test('a wrong key never reaches the store', async () => {
     const getStore = vi.fn(() => store);
-    handler = createPortfolioMcpHandler(getStore, () => KEY);
+    handler = createPortfolioMcpHandler(getStore, () => knowledge, () => KEY);
     await rpc('tools/call', { name: 'list_applications', arguments: {} }, 'x'.repeat(43));
     expect(getStore).not.toHaveBeenCalled();
 });
 
-test('offers exactly the five tools with their hints', async () => {
+test('offers exactly the seven tools with their hints', async () => {
     const { tools } = (await rpc('tools/list')).body.result;
     const byName = Object.fromEntries(tools.map((t: { name: string }) => [t.name, t]));
     expect(Object.keys(byName).sort()).toEqual([
-        'create_application', 'delete_application', 'list_applications', 'list_projects', 'update_application',
+        'create_application', 'delete_application', 'get_project_knowledge', 'list_applications', 'list_projects',
+        'save_project_knowledge', 'update_application',
     ]);
     expect(byName.list_projects.annotations.readOnlyHint).toBe(true);
     expect(byName.list_applications.annotations.readOnlyHint).toBe(true);
     expect(byName.delete_application.annotations.destructiveHint).toBe(true);
     expect(byName.create_application.description).toContain('explicit approval');
     expect(byName.update_application.description).toContain('explicit approval');
+    expect(byName.get_project_knowledge.annotations.readOnlyHint).toBe(true);
+    expect(byName.save_project_knowledge.annotations.destructiveHint).toBe(true);
+    expect(byName.save_project_knowledge.description).toContain('explicit approval');
 });
 
 test('list_projects returns every project and the writing rules', async () => {
@@ -101,4 +108,21 @@ test('says the page was not saved when the store fails, without details or a lin
     expect(res.text).toContain('not saved');
     expect(res.text).not.toMatch(/secret-detail|\/for\//);
     expect(logged).toHaveBeenCalled();
+});
+
+test('knowledge is saved, read with its updatedAt and kept out of list_projects', async () => {
+    expect((await call('get_project_knowledge')).text).toContain('Nothing saved yet for: ');
+    expect((await call('save_project_knowledge', { projectId: 'crema', text: 'Arka plan işleri.' })).isError).toBe(false);
+    const read = await call('get_project_knowledge', { projectIds: ['crema'] });
+    expect(read.text).toContain('Arka plan işleri.');
+    expect(read.text).toMatch(/updatedAt: \d{4}-/);
+    expect((await call('get_project_knowledge')).text).toMatch(/Nothing saved yet for: .*lanista/);
+    expect((await call('list_projects')).text).not.toContain('Arka plan işleri.');
+    expect((await call('save_project_knowledge', { projectId: 'crema', text: 'x' })).isError).toBe(true);
+});
+
+test('a page keeps the texts written for the ad', async () => {
+    const texts = { crema: { tr: 'İlana göre.', en: 'For the ad.' } };
+    const [, slug] = URL_PATTERN.exec((await call('create_application', { ...input, projectTexts: texts })).text)!;
+    expect(await store.get(slug)).toMatchObject({ projectTexts: texts });
 });

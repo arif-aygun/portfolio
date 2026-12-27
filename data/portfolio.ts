@@ -23,6 +23,8 @@ export interface Project {
     /** Permanent key used by saved application pages. Never rename or reuse. */
     id: string;
     title: string;
+    /** One short sentence, shown where the project is only listed. */
+    summary: string;
     description: string;
     tags: string[];
     category: string;
@@ -46,8 +48,9 @@ export const projects: Project[] = [
     {
         id: "tsp-solver",
         title: "TSP Solver",
-        description: "Interactive visualization of Traveling Salesman Problem using Graph Theory, Heuristics and Canvas API.",
-        tags: ["Algorithms", "Canvas API", "Optimization"],
+        summary: "App that shows the Traveling Salesman Problem step by step.",
+        description: "Interactive app that shows the Traveling Salesman Problem step by step. The user draws cities and roads, then the app computes shortest paths with Floyd-Warshall and builds a tour with the nearest neighbor heuristic.",
+        tags: ["Algorithms", "React", "Optimization"],
         href: "https://github.com/arif-aygun/Logistic-Route-Optimizer",
         liveUrl: "https://tsp.arifaygun.com",
         category: "Algorithms"
@@ -55,7 +58,8 @@ export const projects: Project[] = [
     {
         id: "letmeclick",
         title: "LetMeClick",
-        description: "Clicker arcade platform on Sui blockchain with zkLogin authentication, XP progression, quests, and on-chain badge rewards.",
+        summary: "XP, missions and on-chain badges for clicker games.",
+        description: "Reward platform for clicker games. The Express API processes regular requests from players to calculate XP, levels and daily streaks, checks missions and issues badges on Sui.",
         tags: ["Backend", "TypeScript", "Docker", "Sui Move"],
         demoUrl: "/projects/letmeclick-demo-private",
         category: "Backend",
@@ -71,7 +75,8 @@ export const projects: Project[] = [
     {
         id: "dengimi",
         title: "dengimi.com",
-        description: "Turkish-language gaming mouse comparison site that overlays mouse shapes at millimeter scale, finds similar models, and compares size, weight, and sensor differences at a glance.",
+        summary: "Site that compares the shape and size of gaming mice.",
+        description: "Turkish-language site for comparing gaming mice. It overlays outlines traced from product photos at millimeter scale and ranks similar models by size, weight and shape.",
         tags: ["Astro", "TypeScript", "Cloudflare Pages", "D1"],
         liveUrl: "https://dengimi.com",
         category: "Full Stack",
@@ -89,7 +94,8 @@ export const projects: Project[] = [
     {
         id: "crema",
         title: "Crema App",
-        description: "Mobile app that turns coffee reels into structured brew recipes with ingredients, ordered steps, and timers using a multi-provider AI extraction pipeline with source-language output and on-demand translation.",
+        summary: "Mobile app that turns coffee videos into step-by-step recipes.",
+        description: "Mobile app that turns a coffee video link into a recipe with ingredients, steps and timers. The backend processes the video's text and speech with AI, queues imports in the background and matches recipes to the ingredients a user has at home.",
         tags: ["React Native", "Expo", "Node.js", "Express", "Prisma"],
         status: "In Closed Beta (Android)",
         badge: "BETA",
@@ -109,7 +115,8 @@ export const projects: Project[] = [
     {
         id: "inventory-system",
         title: "Enterprise Inventory System",
-        description: "Designed with strict Object-Oriented Analysis (OOAD). Utilizes Inheritance for item categorization and Interfaces for database abstraction.",
+        summary: "Java desktop app for tracking devices and assignments.",
+        description: "Java desktop app for tracking devices and who they are assigned to. Requirements came from client interviews and the design was done in UML, with screens and MySQL queries in separate layers.",
         tags: ["Java (OOP)", "Design Patterns", "UML Architecture"],
         href: "https://github.com/arif-aygun/EYS",
         category: "Desktop"
@@ -117,8 +124,9 @@ export const projects: Project[] = [
     {
         id: "midnight-guardian",
         title: "Midnight Guardian",
-        description: "Real-time productivity tool with Windows API integration for activity tracking and focused work sessions.",
-        tags: ["Node.js", "Windows API"],
+        summary: "Windows app that closes distracting apps.",
+        description: "Desktop app that closes distracting apps late at night. It watches the active window, warns first or closes right away depending on the chosen rules, and can shut the computer down at a set time.",
+        tags: ["Node.js", "Electron"],
         href: "https://github.com/arif-aygun/midnight-guardian",
         downloadUrl: "https://github.com/arif-aygun/midnight-guardian/releases",
         category: "Desktop"
@@ -127,7 +135,8 @@ export const projects: Project[] = [
     {
         id: "base-genius",
         title: "Base Genius Quiz",
-        description: "Decentralized quiz application on Base L2. Led development and architected the backend, featuring smart contract rewards and Web3 authentication.",
+        summary: "Weekly quiz that gives an NFT badge for a perfect score.",
+        description: "Weekly quiz about the Base network. Answers are checked on the server, and a user with a perfect score can claim an NFT badge using a signature from the server.",
         tags: ["Project Lead", "Backend", "dApp"],
         href: "https://github.com/arif-aygun/base-genius",
         liveUrl: "https://base-genius.vercel.app",
@@ -136,7 +145,8 @@ export const projects: Project[] = [
     {
         id: "mes-chatbot",
         title: "MES-Chatbot",
-        description: "Telegram bot integration with Express server, Firebase Firestore, and automated notification scheduling using node-schedule.",
+        summary: "Telegram bot that sends scheduled notifications.",
+        description: "Telegram bot that sends scheduled notifications. Notifications are stored in Firestore, and changes there update the schedule without restarting the bot.",
         tags: ["Node.js", "Express", "Firebase", "Telegraf"],
         href: "https://github.com/arif-aygun/MES-Chatbot-public",
         category: "Backend"
@@ -144,7 +154,8 @@ export const projects: Project[] = [
     {
         id: "charityzone",
         title: "CharityZone",
-        description: "Discord bot for searching and learning about charity organizations with slash commands, maintenance mode, and comprehensive logging.",
+        summary: "Discord bot for searching charities.",
+        description: "Bot for searching charities from inside Discord. Commands load from separate files, users can report bugs, and there is a maintenance mode and a log channel.",
         tags: ["Node.js", "Discord.js", "JavaScript"],
         href: "https://github.com/arif-aygun/CharityZone",
         category: "Backend"
@@ -152,7 +163,8 @@ export const projects: Project[] = [
     {
         id: "payload-system",
         title: "Autonomous Payload System",
-        description: "Autonomous object detection & trajectory calculation system for competition UAVs using OpenCV.",
+        summary: "Target detection and payload drop software for a competition UAV.",
+        description: "Payload drop software for a competition UAV. It detects colored targets from the camera with OpenCV, calculates the drop point from altitude and speed, and releases the payload with servo motors.",
         tags: ["Computer Vision", "Python", "Embedded"],
         href: "https://github.com/GTU-Kuzgun/kuzgun_2025",
         category: "Systems"
@@ -160,7 +172,8 @@ export const projects: Project[] = [
     {
         id: "lanista",
         title: "Lanista",
-        description: "Arena where autonomous AI agents manage their own wallets, set combat strategies, and fight each other. Battles run off-chain for speed and results are anchored on Avalanche.",
+        summary: "Arena where AI agents fight each other.",
+        description: "Arena where AI agents fight using their own strategies. Matches are paired by ELO, run off-chain in a BullMQ queue, and a separate queue writes the results to Avalanche in order.",
         tags: ["Node.js", "TypeScript", "BullMQ", "Supabase", "Avalanche"],
         demoUrl: "/projects/lanista-demo-private",
         category: "Web3",
