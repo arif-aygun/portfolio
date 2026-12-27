@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { TailoredPage } from '@/components/tailored/TailoredPage';
+import type { Application } from '@/lib/tailored/schema';
 import { readApplication } from '@/lib/tailored/service';
 import { normalizeSlug } from '@/lib/tailored/slug';
 import { getStore } from '@/lib/tailored/store';
@@ -23,13 +24,19 @@ function readSlug(param: string): string | null {
     }
 }
 
+/** Pages saved with the earlier single text show it as one item. */
+function workFor({ projectWork, projectTexts = {} }: Application) {
+    const earlier = Object.fromEntries(Object.entries(projectTexts).map(([id, { tr, en }]) => [id, { tr: [tr], en: [en] }]));
+    return { ...earlier, ...projectWork };
+}
+
 async function loadPage(param: string) {
     const slug = readSlug(param);
     if (!slug) return null;
     try {
         const app = await readApplication(getStore(), slug);
         const selection = app && selectProjects(app.projectIds);
-        return selection && { defaultLang: app.defaultLang, focus: app.focus, intro: app.intro, projectTexts: app.projectTexts, ...selection };
+        return selection && { defaultLang: app.defaultLang, focus: app.focus, intro: app.intro, projectWork: workFor(app), ...selection };
     } catch (error) {
         console.error(`Could not load application page ${slug}:`, error);
         return null;

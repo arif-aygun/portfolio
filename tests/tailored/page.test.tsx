@@ -4,6 +4,7 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import ForPage, { metadata } from '@/app/for/[slug]/page';
 import { ThemeProvider } from '@/components/providers/theme-provider';
+import { PreviewThumb } from '@/components/landing/PreviewThumb';
 import { TailoredPage } from '@/components/tailored/TailoredPage';
 import { getStore, type ApplicationStore } from '@/lib/tailored/store';
 import { selectProjects } from '@/lib/tailored/view';
@@ -31,7 +32,8 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
-const h2s = () => screen.getAllByRole('heading', { level: 2 }).map(h => h.textContent);
+const headings = (level: number) => screen.getAllByRole('heading', { level }).map(h => h.textContent);
+const article = (name: string) => within(screen.getByRole('heading', { level: 3, name }).closest('article')!);
 
 test('opens in the language of the application', () => {
     render(<TailoredPage {...props} />);
@@ -39,7 +41,8 @@ test('opens in the language of the application', () => {
     expect(screen.getByText('Backend ve Mobil')).toBeTruthy();
     expect(screen.getByText('Türkçe giriş.')).toBeTruthy();
     expect(screen.queryByText('English intro.')).toBeNull();
-    expect(h2s()).toEqual(['Lanista', 'Crema App', 'Midnight Guardian', 'Diğer projeler']);
+    expect(headings(2)).toEqual(['Projeler', 'Diğer projeler', 'Deneyim', 'Beceriler', 'Eğitim']);
+    expect(headings(3).slice(0, 3)).toEqual(['Lanista', 'Crema App', 'Midnight Guardian']);
 });
 
 test('the language button switches every text and is not remembered', () => {
@@ -48,7 +51,7 @@ test('the language button switches every text and is not remembered', () => {
     expect(screen.getByRole('main').lang).toBe('en');
     expect(screen.getByText('English intro.')).toBeTruthy();
     expect(screen.queryByText('Türkçe giriş.')).toBeNull();
-    expect(h2s().at(-1)).toBe('Other projects');
+    expect(headings(2)).toEqual(['Projects', 'Other projects', 'Experience', 'Skills', 'Education']);
     expect(screen.getByText(/In Closed Beta/)).toBeTruthy();
     expect(localStorage.length).toBe(0);
 });
@@ -70,13 +73,35 @@ test('other projects show their name and one sentence until opened', () => {
     expect(within(items[0]).getByText('Kaynak kod').closest('a')!.href).toContain('Logistic-Route-Optimizer');
 });
 
-test('a text written for the ad replaces the general one, in both languages', () => {
-    render(<TailoredPage {...props} projectTexts={{ crema: { tr: 'İlana göre Crema.', en: 'Crema for the ad.' } }} />);
-    expect(screen.getByText('İlana göre Crema.')).toBeTruthy();
-    expect(screen.queryByText(/Kahve videosunun linkinden/)).toBeNull();
-    expect(screen.getByText(/dövüştüğü arena/)).toBeTruthy();
+test('a chosen project shows one sentence, the work done and its technologies; a team project says so', () => {
+    render(<TailoredPage {...props} />);
+    expect(article('Crema App').getByText('Kahve videolarını adım adım tariflere dönüştüren mobil uygulama.')).toBeTruthy();
+    expect(article('Crema App').getByText(/kapalı betaya çıkardım/)).toBeTruthy();
+    expect(article('Crema App').getByText('React Native, Expo, Node.js, Express, Prisma')).toBeTruthy();
+    expect(article('Lanista').getByText('3 kişilik ekip · Backend · Şub – May 2026')).toBeTruthy();
+});
+
+test('work written for the ad replaces the general one, in both languages', () => {
+    render(<TailoredPage {...props} projectWork={{ crema: { tr: ['İlana göre Crema.'], en: ['Crema for the ad.'] } }} />);
+    expect(article('Crema App').getAllByRole('listitem')[0].textContent).toBe('İlana göre Crema.');
+    expect(screen.queryByText(/kapalı betaya çıkardım/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Read in English' }));
     expect(screen.getByText('Crema for the ad.')).toBeTruthy();
+});
+
+test('shows experience, skills and education, without a phone number', () => {
+    const { container } = render(<TailoredPage {...props} />);
+    expect(screen.getByText('Yazılım Geliştirme Stajyeri')).toBeTruthy();
+    expect(screen.getByText('Gebze Teknik Üniversitesi')).toBeTruthy();
+    expect(screen.getByText('Makaleyi oku').closest('a')!.href).toContain('academia.edu');
+    expect(container.textContent).not.toContain('+90');
+});
+
+test('the page menu points at existing sections', () => {
+    const { container } = render(<TailoredPage {...props} />);
+    const links = [...container.querySelectorAll('nav a')].map(a => a.getAttribute('href')!);
+    expect(links).toHaveLength(4);
+    for (const href of links) expect(container.querySelector(href)).toBeTruthy();
 });
 
 test('saved texts are shown as plain text', () => {
@@ -98,7 +123,9 @@ test('only projects with screenshots have a gallery, in the chosen language', ()
 
 test('links back to the full portfolio', () => {
     render(<TailoredPage {...props} />);
-    expect(screen.getByText('Tüm portfolyoyu gör').closest('a')!.getAttribute('href')).toBe('/');
+    const links = screen.getAllByRole('link', { name: 'Tüm portfolyoyu gör' });
+    expect(links.length).toBeGreaterThan(0);
+    for (const link of links) expect(link.getAttribute('href')).toBe('/');
 });
 
 test('opens inside the site layout when the browser blocks storage', () => {
@@ -119,10 +146,10 @@ test('shows a saved application', async () => {
     useStore(async () => application);
     render(await open(application.slug));
     expect(screen.getByText('Kısa giriş.')).toBeTruthy();
-    expect(h2s().slice(0, 3)).toEqual(['Crema App', 'Lanista', 'Midnight Guardian']);
+    expect(headings(3).slice(0, 3)).toEqual(['Crema App', 'Lanista', 'Midnight Guardian']);
 });
 
-test('shows the project texts of a saved application', async () => {
+test('shows the earlier single text of a saved application', async () => {
     useStore(async () => ({ ...application, projectTexts: { crema: { tr: 'Kayıtlı metin.', en: 'Saved text.' } } }));
     render(await open(application.slug));
     expect(screen.getByText('Kayıtlı metin.')).toBeTruthy();
@@ -164,4 +191,12 @@ test('a storage failure is logged and opens the home page', async () => {
 test('the page is hidden from search engines and its metadata is general', () => {
     expect(metadata.robots).toEqual({ index: false, follow: false });
     expect(JSON.stringify(metadata)).not.toMatch(/ornek|örnek|company/i);
+});
+
+test.each(['phone', 'browser'] as const)('a %s preview loads images sized for a small thumbnail', kind => {
+    const image = { src: '/projects/sample.webp', alt: '', caption: '' };
+    const { container } = render(<PreviewThumb preview={{ kind, images: [image, { ...image, src: '/projects/sample-2.webp' }] }} small />);
+    const sizes = [...container.querySelectorAll('img')].map(img => parseInt(img.sizes, 10));
+    expect(sizes.length).toBeGreaterThan(0);
+    expect(Math.max(...sizes)).toBeLessThanOrEqual(140);
 });

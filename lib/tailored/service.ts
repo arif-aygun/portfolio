@@ -21,10 +21,10 @@ export function assertKnownProjects(projectIds: readonly string[]): void {
     }
 }
 
-function assertTextsMatch(texts: CreateInput['projectTexts'], projectIds: readonly string[]): void {
-    const extra = Object.keys(texts ?? {}).filter(id => !projectIds.includes(id));
+function assertWorkMatches(work: CreateInput['projectWork'], projectIds: readonly string[]): void {
+    const extra = Object.keys(work ?? {}).filter(id => !projectIds.includes(id));
     if (extra.length > 0) {
-        throw new ApplicationError(`projectTexts has projects that are not in projectIds: ${extra.join(', ')}.`);
+        throw new ApplicationError(`projectWork has projects that are not in projectIds: ${extra.join(', ')}.`);
     }
 }
 
@@ -43,7 +43,7 @@ export async function readApplication(store: ApplicationStore, slug: string): Pr
 
 export async function createApplication(store: ApplicationStore, input: CreateInput): Promise<Application> {
     assertKnownProjects(input.projectIds);
-    assertTextsMatch(input.projectTexts, input.projectIds);
+    assertWorkMatches(input.projectWork, input.projectIds);
     const now = new Date().toISOString();
     const app: Application = { ...input, version: 1, slug: createSlug(input.company), createdAt: now, updatedAt: now };
     await store.put(app, { overwrite: false });
@@ -56,11 +56,11 @@ export async function updateApplication(store: ApplicationStore, input: UpdateIn
     if (!current) throw notFound(input.slug);
     // Only new choices are checked: an old record may name a project that has left the site.
     if (input.projectIds) assertKnownProjects(input.projectIds);
-    assertTextsMatch(input.projectTexts, input.projectIds ?? current.projectIds);
+    assertWorkMatches(input.projectWork, input.projectIds ?? current.projectIds);
     const updated: Application = {
         ...current,
         ...input,
-        ...(input.projectTexts && { projectTexts: { ...current.projectTexts, ...input.projectTexts } }),
+        ...(input.projectWork && { projectWork: { ...current.projectWork, ...input.projectWork } }),
         slug: current.slug,
         updatedAt: new Date().toISOString(),
     };

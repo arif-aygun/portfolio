@@ -1,6 +1,12 @@
 import type { Lang } from './schema';
 
 export interface UiStrings {
+    /** Name of the page menu. */
+    sections: string;
+    projects: string;
+    experience: string;
+    skills: string;
+    education: string;
     otherProjects: string;
     fullPortfolio: string;
     status: string;
@@ -20,6 +26,11 @@ export interface UiStrings {
 
 export const STRINGS: Record<Lang, UiStrings> = {
     en: {
+        sections: 'Sections',
+        projects: 'Projects',
+        experience: 'Experience',
+        skills: 'Skills',
+        education: 'Education',
         otherProjects: 'Other projects',
         fullPortfolio: 'See the full portfolio',
         status: 'Status',
@@ -36,6 +47,11 @@ export const STRINGS: Record<Lang, UiStrings> = {
         switchLanguage: 'Türkçe oku',
     },
     tr: {
+        sections: 'Bölümler',
+        projects: 'Projeler',
+        experience: 'Deneyim',
+        skills: 'Beceriler',
+        education: 'Eğitim',
         otherProjects: 'Diğer projeler',
         fullPortfolio: 'Tüm portfolyoyu gör',
         status: 'Durum',

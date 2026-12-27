@@ -121,8 +121,15 @@ test('knowledge is saved, read with its updatedAt and kept out of list_projects'
     expect((await call('save_project_knowledge', { projectId: 'crema', text: 'x' })).isError).toBe(true);
 });
 
-test('a page keeps the texts written for the ad', async () => {
-    const texts = { crema: { tr: 'İlana göre.', en: 'For the ad.' } };
-    const [, slug] = URL_PATTERN.exec((await call('create_application', { ...input, projectTexts: texts })).text)!;
-    expect(await store.get(slug)).toMatchObject({ projectTexts: texts });
+test('list_projects says what Arif did and which projects were team work', async () => {
+    const { text } = await call('list_projects');
+    expect(text).toContain('"team": true');
+    expect(text).toContain('Discord botunu yazdım');
+    expect(text).toContain('projectWork');
+});
+
+test('a page keeps the work written for the ad', async () => {
+    const work = { crema: { tr: ['İlana göre.'], en: ['For the ad.'] } };
+    const [, slug] = URL_PATTERN.exec((await call('create_application', { ...input, projectWork: work })).text)!;
+    expect(await store.get(slug)).toMatchObject({ projectWork: work });
 });

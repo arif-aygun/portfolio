@@ -1,6 +1,7 @@
 import { createMcpHandler } from 'mcp-handler';
 import { z } from 'zod';
 import { projects } from '@/data/portfolio';
+import { projectDetails } from '@/data/project-details';
 import { isAuthorized } from './auth';
 import { readKnowledge, saveKnowledge } from './knowledge';
 import { createInputSchema, saveKnowledgeInputSchema, updateInputSchema, type Application } from './schema';
@@ -9,15 +10,17 @@ import {
 } from './service';
 import type { ApplicationStore, KnowledgeStore } from './store';
 
-const APPROVAL = 'Before calling, show the user the chosen projects in order, and the focus, the intro and the project texts in both languages, '
+const APPROVAL = 'Before calling, show the user the chosen projects in order, and the focus, the intro and the project work in both languages, '
     + 'and get their explicit approval. Do not call this without approval.';
 
-const WRITING_RULES = `Write focus, intro and project texts in Turkish and English. Both must say the same thing; they need not be literal translations.
+const WRITING_RULES = `Write focus, intro and project work in Turkish and English. Both must say the same thing; they need not be literal translations.
 In Turkish, use the term Turkish job ads use, often Turkish ("nesne yönelimli", "kimlik doğrulama", "gerçek zamanlı", "nesne tespiti"). Keep the English term where a translation would sound odd ("backend", "pipeline", "off-chain", "Traveling Salesman Problem").
 Set defaultLang to the language of the job ad. If there is no ad, ask the user.
 Pick 3 to 5 projects, most relevant first. Read get_project_knowledge first and judge by what was built, not by category alone.
-For each chosen project write a projectTexts entry: 1-2 sentences that say what the project is and describe the work in it that matters for this job. Without an entry the general description is shown.
-Describe the work itself. Do not claim authorship or a share of it ("I built nearly all of the backend").
+The page shows each chosen project with one sentence, the work done and its technologies, then experience, skills and education. Only the work items change per page.
+For each chosen project write a projectWork entry: 1-3 short items in first person past tense ("geliştirdim", "Developed"), the ones that matter most for this job first. Without an entry the general list is shown.
+Start from the project's own work items. Knowledge may add technical detail to them. In projects with team: true, knowledge describes the whole product: never turn it into something the user did personally unless a work item says so or the user confirms it.
+Never claim a share of a project ("I built nearly all of the backend").
 The intro is 1-2 sentences in first person that connect what the job needs to work shown in these projects. It may name the company.
 No greetings ("Welcome, X team") and no flattery.
 Do not state experience, numbers or results that are not in the project data or its knowledge.
@@ -37,7 +40,8 @@ async function run(action: () => Promise<string>, failure: string) {
 }
 
 const describeProjects = () => JSON.stringify(
-    projects.map(({ id, title, description, tags, category, status }) => ({ id, title, description, tags, category, status })),
+    projects.map(({ id, title, description, tags, category, status }) =>
+        ({ id, title, description, tags, category, status, ...projectDetails[id] })),
     null,
     2,
 );
