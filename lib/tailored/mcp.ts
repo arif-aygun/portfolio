@@ -12,7 +12,7 @@ const APPROVAL = 'Before calling, show the user the chosen projects in order, th
     + 'and get their explicit approval. Do not call this without approval.';
 
 const WRITING_RULES = `Write focus and intro in Turkish and English. Both must say the same thing; they need not be literal translations.
-In Turkish, use the common Turkish term where one exists ("kimlik doğrulama", "gerçek zamanlı", "nesne tespiti"). Keep the English term where a translation would sound odd ("backend", "pipeline", "off-chain", "Traveling Salesman Problem").
+In Turkish, use the term Turkish job ads use, often Turkish ("nesne yönelimli", "kimlik doğrulama", "gerçek zamanlı", "nesne tespiti"). Keep the English term where a translation would sound odd ("backend", "pipeline", "off-chain", "Traveling Salesman Problem").
 Set defaultLang to the language of the job ad. If there is no ad, ask the user.
 Pick 3 to 5 projects, most relevant first. Judge by description and tags, not by category alone.
 The intro is 1-2 sentences in first person that connect what the job needs to work shown in these projects. It may name the company.

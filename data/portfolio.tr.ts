@@ -13,7 +13,7 @@ export const profileTr = {
 /** Turkish texts by project id. Titles, technology tags and terms without a common Turkish name stay in English. */
 export const projectsTr: Record<string, ProjectTranslation> = {
     'tsp-solver': {
-        description: "Traveling Salesman Problem'i Graph Theory, Heuristics ve Canvas API ile görselleştiren interaktif uygulama.",
+        description: "Traveling Salesman Problem'i (Gezgin Satıcı Problemi) graf teorisi, sezgisel algoritmalar ve Canvas API ile görselleştiren interaktif uygulama.",
     },
     letmeclick: {
         description: "Sui blockchain üzerinde çalışan clicker arcade platformu. zkLogin ile kimlik doğrulama, XP ile ilerleme, görevler ve on-chain rozet ödülleri içeriyor.",
@@ -43,13 +43,13 @@ export const projectsTr: Record<string, ProjectTranslation> = {
         ],
     },
     'inventory-system': {
-        description: "Nesne tabanlı analiz ve tasarım (OOAD) ilkelerine sıkı sıkıya bağlı kalınarak tasarlandı. Ürün sınıflandırması için Inheritance, database abstraction için Interface kullanıyor.",
+        description: "Nesne yönelimli analiz ve tasarım (OOAD) ilkelerine sıkı sıkıya bağlı kalınarak tasarlandı. Ürün sınıflandırması için kalıtım, veritabanı soyutlaması için arayüzler (interface) kullanıyor.",
     },
     'midnight-guardian': {
         description: "Etkinlik takibi ve odaklı çalışma oturumları için Windows API ile entegre çalışan gerçek zamanlı üretkenlik aracı.",
     },
     'base-genius': {
-        description: "Base L2 üzerinde merkeziyetsiz bilgi yarışması uygulaması. Geliştirmeye liderlik ettim ve smart contract ödülleri ile Web3 kimlik doğrulaması içeren backend mimarisini kurdum.",
+        description: "Base L2 üzerinde merkeziyetsiz bilgi yarışması uygulaması. Geliştirmeye liderlik ettim ve akıllı sözleşme ödülleri ile Web3 kimlik doğrulaması içeren backend mimarisini kurdum.",
     },
     'mes-chatbot': {
         description: "Express sunucusu, Firebase Firestore ve node-schedule ile otomatik bildirim zamanlaması içeren Telegram botu entegrasyonu.",
