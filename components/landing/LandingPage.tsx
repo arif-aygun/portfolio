@@ -1,19 +1,21 @@
 'use client';
 
+import type { Project } from '@/data/portfolio';
 import { StickerCanvas } from './StickerCanvas';
 import { useLandingTheme } from './useLandingTheme';
 import { Moon, Sun } from 'lucide-react';
 
 interface LandingPageProps {
+    projects: Project[];
     onEnterIde: () => void;
 }
 
-export function LandingPage({ onEnterIde }: LandingPageProps) {
+export function LandingPage({ projects, onEnterIde }: LandingPageProps) {
     const { theme, toggleTheme } = useLandingTheme();
 
     return (
         <main className="h-[100dvh] w-full overflow-hidden bg-[var(--lp-bg)] transition-colors duration-300" data-theme={theme}>
-            <StickerCanvas />
+            <StickerCanvas projects={projects} />
 
             {/* Theme Toggle */}
             <button

@@ -1,9 +1,12 @@
 import { expect, test } from 'vitest';
-import { profile, projects } from '@/data/portfolio';
+import { profile } from '@/data/portfolio';
+import { buildCatalog } from '@/lib/tailored/catalog';
 import { profileTr, projectsTr } from '@/data/portfolio.tr';
 import { STRINGS } from '@/lib/tailored/strings';
-import { localizeProfile, localizeProject, projectLinks, selectProjects } from '@/lib/tailored/view';
+import { localizeProfile, localizeProject, projectLinks, selectProjects as select } from '@/lib/tailored/view';
 
+const projects = buildCatalog(null);
+const selectProjects = (ids: string[]) => select(ids, projects);
 const byId = (id: string) => projects.find(p => p.id === id)!;
 const crema = byId('crema');
 

@@ -35,6 +35,8 @@ const SCATTER_SLOTS: readonly Slot[] = [
     { x: 153, y: 217, r: 2 },      // bottom right
     { x: -268, y: 214, r: -1 },    // bottom left
     { x: 440, y: -285, r: 1.5 },   // top far right
+    { x: 430, y: 278, r: -1.5 },   // bottom far right
+    { x: -560, y: 300, r: 1.5 },   // bottom far left
 ];
 const SCATTER_MAX_FEATURED = 2;
 

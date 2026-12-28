@@ -6,22 +6,24 @@ import ForPage, { metadata } from '@/app/for/[slug]/page';
 import { ThemeProvider } from '@/components/providers/theme-provider';
 import { PreviewThumb } from '@/components/landing/PreviewThumb';
 import { TailoredPage } from '@/components/tailored/TailoredPage';
-import { getStore, type ApplicationStore } from '@/lib/tailored/store';
+import { buildCatalog } from '@/lib/tailored/catalog';
+import { getCatalogStore, getStore, type ApplicationStore } from '@/lib/tailored/store';
 import { selectProjects } from '@/lib/tailored/view';
-import { application } from './fixtures';
+import { application, newProject } from './fixtures';
 
 vi.mock('next/navigation', () => ({
     redirect: vi.fn((url: string) => { throw new Error(`REDIRECT ${url}`); }),
 }));
-vi.mock('@/lib/tailored/store', () => ({ getStore: vi.fn() }));
+vi.mock('@/lib/tailored/store', () => ({ getStore: vi.fn(), getCatalogStore: vi.fn() }));
 
 const props = {
     defaultLang: 'tr' as const,
     intro: { tr: 'Türkçe giriş.', en: 'English intro.' },
-    ...selectProjects(['lanista', 'crema', 'midnight-guardian'])!,
+    ...selectProjects(['lanista', 'crema', 'midnight-guardian'], buildCatalog(null))!,
 };
 
 beforeEach(() => {
+    vi.mocked(getCatalogStore).mockReturnValue({ read: async () => null, write: vi.fn() });
     localStorage.clear();
     HTMLDialogElement.prototype.showModal = function () { this.open = true; };
     HTMLDialogElement.prototype.close = function () { this.open = false; };
@@ -211,4 +213,25 @@ test.each(['phone', 'browser'] as const)('a %s preview loads images sized for a 
     const sizes = [...container.querySelectorAll('img')].map(img => parseInt(img.sizes, 10));
     expect(sizes.length).toBeGreaterThan(0);
     expect(Math.max(...sizes)).toBeLessThanOrEqual(140);
+});
+
+test('a page shows saved projects and leaves out hidden ones', async () => {
+    const saved = { ...newProject, id: 'hava-durumu-api', createdAt: '2026-12-28T10:00:00.000Z' };
+    vi.mocked(getCatalogStore).mockReturnValue({
+        read: async () => ({ data: { version: 1, projects: [saved], hidden: ['lanista', 'charityzone'] }, etag: 'x' }), write: vi.fn(),
+    });
+    useStore(async () => ({ ...application, projectIds: ['hava-durumu-api', 'lanista', 'crema'] }));
+    render(await open(application.slug));
+    expect(headings(3).slice(0, 2)).toEqual(['Hava Durumu API', 'Crema App']);
+    expect(article('Hava Durumu API').getByText('API yazdım.')).toBeTruthy();
+    expect(screen.queryByText('Lanista')).toBeNull();
+    expect(screen.queryByText('CharityZone')).toBeNull();
+});
+
+test('a page still opens when the saved projects cannot be read', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.mocked(getCatalogStore).mockReturnValue({ read: async () => { throw new Error('down'); }, write: vi.fn() });
+    useStore(async () => application);
+    render(await open(application.slug));
+    expect(headings(3)[0]).toBe('Crema App');
 });

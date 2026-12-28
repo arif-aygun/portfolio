@@ -12,8 +12,9 @@ const MAX_RAW_LENGTH = 100;
 // What sticks to a link when it is copied out of a sentence, an email or a form.
 const TRAILING_PUNCTUATION = /[\s.,;:!?)\]>*'"’”»…]+$/;
 
-function slugifyName(name: string): string {
-    const ascii = name
+/** Lowercase letters, digits and hyphens; empty when nothing usable is left. */
+export function slugifyName(name: string): string {
+    return name
         .toLowerCase()
         .replace(/ı/g, 'i')
         .normalize('NFD')
@@ -22,13 +23,12 @@ function slugifyName(name: string): string {
         .replace(/^-+/, '')
         .slice(0, MAX_NAME_LENGTH)
         .replace(/-+$/, '');
-    return ascii || FALLBACK_NAME;
 }
 
 /** Readable name plus a random code, so addresses cannot be guessed from a company name. */
 export function createSlug(company: string): string {
     const code = Array.from({ length: CODE_LENGTH }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join('');
-    return `${slugifyName(company)}-${code}`;
+    return `${slugifyName(company) || FALLBACK_NAME}-${code}`;
 }
 
 /** Cleans up a slug from a pasted link; `null` when it cannot be one of ours. */

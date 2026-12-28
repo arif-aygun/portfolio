@@ -6,14 +6,13 @@ import { ProfileCard } from './ProfileStack';
 import { ProjectDialog } from './ProjectDialog';
 import { generateSlots, getLayoutMode, orderProjects, PROFILE_HALF_H, type LayoutMode, type Slot } from './stickerLayout';
 import { useGallery } from './useGallery';
-import { projects, type Project } from '@/data/portfolio';
+import type { Project } from '@/data/portfolio';
 
-const orderedProjects = orderProjects(projects);
-
-/** The profile deck's place in the layer list, after the project cards. */
-const DECK = orderedProjects.length;
-
-export function StickerCanvas() {
+export function StickerCanvas({ projects }: { projects: Project[] }) {
+    // Fixed for the visit: slots, layers and moved cards are tied to this order.
+    const [orderedProjects] = useState(() => orderProjects(projects));
+    /** The profile deck's place in the layer list, after the project cards. */
+    const deckLayer = orderedProjects.length;
     const [layers, setLayers] = useState<number[]>(() => [...orderedProjects.map(() => 20), 10]);
     const [layout, setLayout] = useState<{ mode: LayoutMode; slots: Slot[] } | null>(null);
     const gallery = useGallery<Project>();
@@ -45,7 +44,7 @@ export function StickerCanvas() {
         updateLayout();
         window.addEventListener('resize', updateLayout);
         return () => window.removeEventListener('resize', updateLayout);
-    }, []);
+    }, [orderedProjects]);
 
     const handleMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
         // Pan on any click that's NOT on a sticker or the profile card
@@ -247,7 +246,7 @@ export function StickerCanvas() {
                     }}
                 />
                 {/* Profile deck — starts behind the project cards */}
-                <div {...raiseOnUse(DECK)} style={{ transform: 'translate(-50%, -50%)', zIndex: layers[DECK], position: 'relative' }}>
+                <div {...raiseOnUse(deckLayer)} style={{ transform: 'translate(-50%, -50%)', zIndex: layers[deckLayer], position: 'relative' }}>
                     <ProfileCard />
                 </div>
 
@@ -279,7 +278,7 @@ export function StickerCanvas() {
 
                     return (
                         <div
-                            key={`${layout.mode}-${project.title}`}
+                            key={`${layout.mode}-${project.id}`}
                             {...raiseOnUse(index)}
                             className="absolute"
                             style={{

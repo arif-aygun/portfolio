@@ -2,6 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach } from 'vitest';
+import type { AddProjectInput } from '@/lib/tailored/project-schema';
 import type { Application, CreateInput } from '@/lib/tailored/schema';
 
 export const input: CreateInput = {
@@ -18,6 +19,21 @@ export const application: Application = {
     slug: 'ornek-sirket-k7d2mx',
     createdAt: '2026-12-26T10:00:00.000Z',
     updatedAt: '2026-12-26T10:00:00.000Z',
+};
+
+export const newProject: AddProjectInput = {
+    title: 'Hava Durumu API',
+    category: 'Backend',
+    summary: { tr: 'Hava durumu verisi sunan API.', en: 'API that serves weather data.' },
+    description: { tr: 'Türkçe açıklama.', en: 'English description.' },
+    tags: ['Node.js', 'Redis'],
+    team: false,
+    status: { tr: 'Geliştiriliyor', en: 'In development' },
+    problem: { tr: 'Sorun.', en: 'Problem.' },
+    work: { tr: ['API yazdım.'], en: ['Wrote the API.'] },
+    liveUrl: 'https://example.com',
+    codeUrl: 'https://github.com/example/api',
+    placement: 'applications',
 };
 
 const dirs: string[] = [];

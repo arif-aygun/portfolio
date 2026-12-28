@@ -1,11 +1,12 @@
-import { profile, projects, type Project } from '@/data/portfolio';
-import { profileTr, projectsTr } from '@/data/portfolio.tr';
+import { profile, type Project } from '@/data/portfolio';
+import { profileTr } from '@/data/portfolio.tr';
+import type { CatalogProject } from './catalog';
 import type { Lang } from './schema';
 import { STRINGS } from './strings';
 
 export interface ProjectSelection {
-    featured: Project[];
-    others: Project[];
+    featured: CatalogProject[];
+    others: CatalogProject[];
 }
 
 export interface ProjectLink {
@@ -15,8 +16,8 @@ export interface ProjectLink {
 
 const LINK_FIELDS = ['liveUrl', 'siteUrl', 'videoUrl', 'demoUrl', 'downloadUrl', 'href'] as const;
 
-/** Splits the site's projects for a page; `null` when none of the chosen ones exist any more. */
-export function selectProjects(projectIds: readonly string[]): ProjectSelection | null {
+/** Splits the visible projects for a page; `null` when none of the chosen ones exist any more. */
+export function selectProjects(projectIds: readonly string[], projects: readonly CatalogProject[]): ProjectSelection | null {
     const featured = projectIds
         .map(id => projects.find(project => project.id === id))
         .filter(project => project !== undefined);
@@ -24,9 +25,9 @@ export function selectProjects(projectIds: readonly string[]): ProjectSelection 
     return { featured, others: projects.filter(project => !featured.includes(project)) };
 }
 
-export function localizeProject(project: Project, lang: Lang): Project {
-    const translation = lang === 'tr' ? projectsTr[project.id] : undefined;
-    if (!translation) return project;
+export function localizeProject(project: CatalogProject, lang: Lang): CatalogProject {
+    if (lang === 'en') return project;
+    const translation = project.tr;
     return {
         ...project,
         summary: translation.summary,

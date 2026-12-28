@@ -3,10 +3,10 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Moon, Sun } from 'lucide-react';
-import type { Project } from '@/data/portfolio';
 import { ProjectDialog } from '@/components/landing/ProjectDialog';
 import { useGallery } from '@/components/landing/useGallery';
 import { useLandingTheme } from '@/components/landing/useLandingTheme';
+import type { CatalogProject } from '@/lib/tailored/catalog';
 import type { Lang, Localized } from '@/lib/tailored/schema';
 import { STRINGS } from '@/lib/tailored/strings';
 import { localizeProfile, localizeProject } from '@/lib/tailored/view';
@@ -21,8 +21,8 @@ interface TailoredPageProps {
     intro: Localized;
     /** Written for the job ad, by project id. The general list is used where one is missing. */
     projectWork?: Partial<Record<string, Record<Lang, string[]>>>;
-    featured: Project[];
-    others: Project[];
+    featured: CatalogProject[];
+    others: CatalogProject[];
 }
 
 const GRID_BACKGROUND = {

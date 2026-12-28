@@ -1,6 +1,13 @@
+import { revalidatePath } from 'next/cache';
 import { createPortfolioMcpHandler } from '@/lib/tailored/mcp';
-import { getKnowledgeStore, getStore } from '@/lib/tailored/store';
+import { getCatalogStore, getKnowledgeStore, getStore } from '@/lib/tailored/store';
 
-const handler = createPortfolioMcpHandler(getStore, getKnowledgeStore, () => process.env.PORTFOLIO_MCP_KEY);
+const handler = createPortfolioMcpHandler({
+    getStore,
+    getKnowledge: getKnowledgeStore,
+    getCatalog: getCatalogStore,
+    getKey: () => process.env.PORTFOLIO_MCP_KEY,
+    refreshHome: () => revalidatePath('/'),
+});
 
 export { handler as GET, handler as POST };

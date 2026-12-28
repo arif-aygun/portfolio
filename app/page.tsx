@@ -1,37 +1,15 @@
-'use client';
+import { HomeShell } from '@/components/landing/HomeShell';
+import { homeProjects } from '@/lib/tailored/catalog';
+import { loadCatalog, readCatalog } from '@/lib/tailored/catalog-service';
+import { getCatalogStore } from '@/lib/tailored/store';
 
-import { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { LandingPage } from '@/components/landing/LandingPage';
-import { IdeLayout } from '@/components/ide/IdeLayout';
+// The connector refreshes the page after a change; this is the fallback. Seconds.
+export const revalidate = 900;
 
-export default function Home() {
-  const [mode, setMode] = useState<'landing' | 'ide'>('landing');
+// Only the build may fall back to the built-in projects. Later a failure keeps the last good page.
+const isBuild = process.env.NEXT_PHASE === 'phase-production-build';
 
-  return (
-    <div className="w-full text-white">
-      <AnimatePresence mode="wait">
-        {mode === 'landing' ? (
-          <motion.div
-            key="landing"
-            className="w-full min-h-[100dvh]"
-            exit={{ y: -1000, opacity: 0, transition: { duration: 0.8, ease: [0.76, 0, 0.24, 1] } }}
-          >
-            <LandingPage onEnterIde={() => setMode('ide')} />
-          </motion.div>
-        ) : (
-          <motion.div
-            key="ide"
-            className="w-full h-[100dvh] fixed inset-0 z-50 overflow-hidden"
-            initial={{ y: 1000, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 1000, opacity: 0 }}
-            transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
-          >
-            <IdeLayout onExit={() => setMode('landing')} />
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
+export default async function Home() {
+    const catalog = await (isBuild ? loadCatalog : readCatalog)(getCatalogStore());
+    return <HomeShell projects={homeProjects(catalog)} />;
 }

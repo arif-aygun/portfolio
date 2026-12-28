@@ -2,10 +2,16 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { normalizeSlug } from '@/lib/tailored/slug';
 import { createFileStore, type ApplicationStore } from '@/lib/tailored/store';
 import {
-    ApplicationError, applicationUrl, createApplication, deleteApplication, listApplications,
-    readApplication, updateApplication,
+    ApplicationError, applicationUrl, createApplication as create, deleteApplication, listApplications,
+    readApplication, updateApplication as update,
 } from '@/lib/tailored/service';
+import { projects } from '@/data/portfolio';
+import type { CreateInput, UpdateInput } from '@/lib/tailored/schema';
 import { application, input, tempDir } from './fixtures';
+
+const IDS = projects.map(project => project.id);
+const createApplication = (to: ApplicationStore, values: CreateInput) => create(to, values, IDS);
+const updateApplication = (to: ApplicationStore, values: UpdateInput) => update(to, values, IDS);
 
 let store: ApplicationStore;
 let logged: ReturnType<typeof vi.spyOn>;
