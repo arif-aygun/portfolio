@@ -62,16 +62,58 @@ test('the project dialog can be Turkish', () => {
     expect(screen.getByLabelText('Sonraki görsel')).toBeTruthy();
 });
 
-test('the wheel moves the gallery and is left alone at its end', () => {
+/** Opens the Crema gallery with four images 400px apart in a 500px window, so it scrolls from 0 to 900. */
+function openStrip() {
     render(<ProjectDialog project={crema} preview={crema.preview!} onClose={() => {}} />);
     const track = screen.getByRole('group', { name: 'Crema App', hidden: true });
-    Object.defineProperties(track, { clientWidth: { value: 500 }, scrollWidth: { value: 1500 } });
-    const scrollBy = vi.fn();
-    track.scrollBy = scrollBy;
-    expect(fireEvent.wheel(track, { deltaY: 100 })).toBe(false);
-    expect(scrollBy.mock.calls[0][0].left).toBeGreaterThan(0);
-    track.scrollLeft = 1000;
-    expect(fireEvent.wheel(track, { deltaY: 100 })).toBe(true);
+    Object.defineProperties(track, { clientWidth: { value: 500 }, scrollWidth: { value: 1400 } });
+    [...track.children].forEach((child, i) => {
+        child.getBoundingClientRect = () => ({ left: i * 400 - track.scrollLeft }) as DOMRect;
+    });
+    const scrollTo = vi.fn();
+    track.scrollTo = scrollTo;
+    const wheel = (time: number, init: WheelEventInit) => {
+        const event = new WheelEvent('wheel', { bubbles: true, cancelable: true, ...init });
+        Object.defineProperty(event, 'timeStamp', { value: time });
+        fireEvent(track, event);
+        return event.defaultPrevented;
+    };
+    return { track, wheel, targets: () => scrollTo.mock.calls.map(([options]) => options.left) };
+}
+
+test('each turn of the wheel goes one image further, also while the strip is still moving', () => {
+    const { track, wheel, targets } = openStrip();
+    wheel(1000, { deltaY: 100 });
+    track.scrollLeft = 90;
+    wheel(1200, { deltaY: 100 });
+    track.scrollLeft = 500;
+    wheel(1400, { deltaY: 100 });
+    expect(targets()).toEqual([400, 800, 900]);
+});
+
+test('the wheel turns back from where the strip is heading', () => {
+    const { track, wheel, targets } = openStrip();
+    wheel(1000, { deltaY: 100 });
+    track.scrollLeft = 90;
+    wheel(1200, { deltaY: -100 });
+    expect(targets()).toEqual([400, 0]);
+});
+
+test('reaching the end does not start scrolling the dialog, a new turn there does', () => {
+    const { track, wheel } = openStrip();
+    track.scrollLeft = 800;
+    expect(wheel(1000, { deltaY: 100 })).toBe(true);
+    track.scrollLeft = 900;
+    expect(wheel(1100, { deltaY: 100 })).toBe(true);
+    expect(wheel(3000, { deltaY: 100 })).toBe(false);
+});
+
+test('wheels that count in lines and the Shift key work too', () => {
+    const { wheel, targets } = openStrip();
+    expect(wheel(1000, { deltaY: 3, deltaMode: 1 })).toBe(true);
+    expect(wheel(3000, { deltaX: 100, shiftKey: true })).toBe(true);
+    expect(wheel(5000, { deltaX: 100 })).toBe(false);
+    expect(targets()).toHaveLength(2);
 });
 
 test('Escape closes through onClose, so the closing animation can run', () => {
