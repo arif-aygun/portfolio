@@ -108,6 +108,12 @@ test('saved texts are shown as plain text', () => {
     expect(screen.getByText('<b>kalın</b>')).toBeTruthy();
 });
 
+test('the greeting and the work written for the ad can have bold words', () => {
+    render(<TailoredPage {...props} intro={{ tr: 'Merhaba **Örnek** ekibi', en: 'x' }} projectWork={{ crema: { tr: ['**Backend** yazdım.'], en: ['x'] } }} />);
+    expect(screen.getByText('Örnek').tagName).toBe('STRONG');
+    expect(article('Crema App').getByText('Backend').tagName).toBe('STRONG');
+});
+
 test('only projects with screenshots have a gallery, in the chosen language', () => {
     render(<TailoredPage {...props} />);
     const buttons = screen.getAllByRole('button', { name: /Galeriyi aç/ });

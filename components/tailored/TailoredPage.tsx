@@ -10,6 +10,7 @@ import type { Lang, Localized } from '@/lib/tailored/schema';
 import { STRINGS } from '@/lib/tailored/strings';
 import { localizeProfile, localizeProject } from '@/lib/tailored/view';
 import { FeaturedProject } from './FeaturedProject';
+import { FormattedText } from './FormattedText';
 import { OtherProjects } from './OtherProjects';
 import { ProfilePanel } from './ProfilePanel';
 import { ResumeSections } from './ResumeSections';
@@ -68,7 +69,7 @@ export function TailoredPage({ defaultLang, intro, projectWork, featured, others
 
                     {/* Covers the grid lines so they do not run through the text. */}
                     <div className="-mx-4 grid min-w-0 gap-6 bg-[var(--lp-bg)] px-4 sm:mx-0 sm:px-0 lg:-mx-6 lg:-mt-4 lg:px-6 lg:pb-6 lg:pt-4">
-                        <p className="mb-2 max-w-[60ch] text-pretty text-xl leading-relaxed">{intro[lang]}</p>
+                        <p className="mb-2 max-w-[60ch] text-pretty text-xl leading-relaxed"><FormattedText text={intro[lang]} /></p>
 
                         <section id="projects" className="min-w-0 scroll-mt-8">
                             <h2 className="mb-5 font-space-grotesk text-2xl font-bold">{strings.projects}</h2>

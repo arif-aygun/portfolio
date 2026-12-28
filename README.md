@@ -90,6 +90,8 @@ Konektör bağlıyken claude.ai'da ya da telefonda ilanı verip şunu yaz:
 
 Claude proje bilgilerini okur, projeleri seçer, giriş cümlesini ve seçilen projelerde yaptıklarını ilana göre iki dilde yazar ve gösterir. Onaylarsan sayfayı kaydedip linki verir. Kayıt hemen yayına girer, deploy gerekmez.
 
+Giriş cümlesinde ve ilana göre yazılan maddelerde `**kalın**` ve `*italik*` çalışır. Claude bunları yalnızca sen istersen kullanır.
+
 | Araç | Ne yapar |
 |---|---|
 | `list_projects` | Projeleri ve yazım kurallarını verir |
