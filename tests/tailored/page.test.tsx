@@ -126,9 +126,9 @@ test('only projects with screenshots have a gallery, in the chosen language', ()
     expect(screen.queryByRole('dialog')).toBeNull();
 });
 
-test('links back to the full portfolio', () => {
+test('links to the personal site', () => {
     render(<TailoredPage {...props} />);
-    const links = screen.getAllByRole('link', { name: 'Tüm portfolyoyu gör' });
+    const links = screen.getAllByRole('link', { name: 'Kişisel siteme git' });
     expect(links.length).toBeGreaterThan(0);
     for (const link of links) expect(link.getAttribute('href')).toBe('/');
 });

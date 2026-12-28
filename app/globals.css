@@ -343,3 +343,50 @@ html.lenis body {
 .lenis.lenis-scrolling iframe {
   pointer-events: none;
 }
+
+/* Menu links glide to their section on application pages */
+@media (prefers-reduced-motion: no-preference) {
+  html:has([data-smooth-anchors]) {
+    scroll-behavior: smooth;
+  }
+}
+
+/* A project gallery grows out of its thumbnail and returns to it */
+::view-transition-group(preview-media) {
+  /* Without this the opening panel is painted over the growing image */
+  z-index: 1;
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+::view-transition-image-pair(preview-media) {
+  overflow: hidden;
+  border-radius: 0.5rem;
+}
+
+::view-transition-old(preview-media),
+::view-transition-new(preview-media) {
+  height: 100%;
+  object-fit: cover;
+  animation-duration: 160ms;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+}
+
+::view-transition-new(preview-panel) {
+  animation: preview-panel 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+::view-transition-old(preview-panel) {
+  animation: preview-panel 160ms cubic-bezier(0.2, 0, 0, 1) reverse forwards;
+}
+
+@keyframes preview-panel {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}

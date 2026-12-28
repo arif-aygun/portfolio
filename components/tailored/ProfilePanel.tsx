@@ -46,7 +46,7 @@ export function ProfilePanel({ profile, strings }: ProfilePanelProps) {
                 </ul>
             </nav>
             <Link href="/" className="mt-4 hidden min-h-11 items-center gap-2 px-6 lg:inline-flex font-semibold underline underline-offset-4">
-                {strings.fullPortfolio}
+                {strings.personalSite}
                 <ArrowRight size={16} aria-hidden />
             </Link>
         </div>

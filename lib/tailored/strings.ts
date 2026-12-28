@@ -8,7 +8,7 @@ export interface UiStrings {
     skills: string;
     education: string;
     otherProjects: string;
-    fullPortfolio: string;
+    personalSite: string;
     status: string;
     liveUrl: string;
     siteUrl: string;
@@ -32,7 +32,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
         skills: 'Skills',
         education: 'Education',
         otherProjects: 'Other projects',
-        fullPortfolio: 'See the full portfolio',
+        personalSite: 'Visit my personal site',
         status: 'Status',
         liveUrl: 'Visit live site',
         siteUrl: 'Product page',
@@ -53,7 +53,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
         skills: 'Beceriler',
         education: 'Eğitim',
         otherProjects: 'Diğer projeler',
-        fullPortfolio: 'Tüm portfolyoyu gör',
+        personalSite: 'Kişisel siteme git',
         status: 'Durum',
         liveUrl: 'Siteyi aç',
         siteUrl: 'Ürün sayfası',

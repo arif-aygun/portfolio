@@ -5,14 +5,18 @@ import { DraggableSticker } from './DraggableSticker';
 import { ProfileCard } from './ProfileStack';
 import { ProjectDialog } from './ProjectDialog';
 import { generateSlots, getLayoutMode, orderProjects, PROFILE_HALF_H, type LayoutMode, type Slot } from './stickerLayout';
+import { useGallery } from './useGallery';
 import { projects, type Project } from '@/data/portfolio';
 
 const orderedProjects = orderProjects(projects);
 
+/** The profile deck's place in the layer list, after the project cards. */
+const DECK = orderedProjects.length;
+
 export function StickerCanvas() {
-    const [stickerZIndexes, setStickerZIndexes] = useState<number[]>(new Array(projects.length).fill(20));
+    const [layers, setLayers] = useState<number[]>(() => [...orderedProjects.map(() => 20), 10]);
     const [layout, setLayout] = useState<{ mode: LayoutMode; slots: Slot[] } | null>(null);
-    const [openProject, setOpenProject] = useState<Project | null>(null);
+    const gallery = useGallery<Project>();
     const [hasInteracted, setHasInteracted] = useState(false);
 
     const [scale, setScale] = useState(1);
@@ -174,12 +178,18 @@ export function StickerCanvas() {
     }, []);
 
     const bringToFront = (index: number) => {
-        setStickerZIndexes(prev => {
-            const next = [...prev];
-            next[index] = Math.max(...next) + 1;
-            return next;
+        setLayers(prev => {
+            const highestOther = Math.max(...prev.filter((_, i) => i !== index));
+            return prev[index] > highestOther ? prev : prev.map((layer, i) => i === index ? highestOther + 1 : layer);
         });
     };
+
+    /** Whatever the visitor touches, scrolls or tabs to is on top from that moment. */
+    const raiseOnUse = (index: number) => ({
+        onPointerDownCapture: () => bringToFront(index),
+        onWheelCapture: () => bringToFront(index),
+        onFocusCapture: () => bringToFront(index),
+    });
 
     if (!layout) {
         return (
@@ -236,8 +246,8 @@ export function StickerCanvas() {
                         opacity: 'var(--lp-grid-opacity)',
                     }}
                 />
-                {/* Profile card — z-index 10, behind stickers (20+) */}
-                <div style={{ transform: 'translate(-50%, -50%)', zIndex: 10, position: 'relative' }}>
+                {/* Profile deck — starts behind the project cards */}
+                <div {...raiseOnUse(DECK)} style={{ transform: 'translate(-50%, -50%)', zIndex: layers[DECK], position: 'relative' }}>
                     <ProfileCard />
                 </div>
 
@@ -270,11 +280,12 @@ export function StickerCanvas() {
                     return (
                         <div
                             key={`${layout.mode}-${project.title}`}
+                            {...raiseOnUse(index)}
                             className="absolute"
                             style={{
                                 left: 0,
                                 top: 0,
-                                zIndex: stickerZIndexes[index],
+                                zIndex: layers[index],
                             }}
                         >
                             <DraggableSticker
@@ -282,9 +293,7 @@ export function StickerCanvas() {
                                 initialX={slot.x}
                                 initialY={slot.y}
                                 initialRotate={slot.r}
-                                zIndex={stickerZIndexes[index]}
-                                onFocus={() => bringToFront(index)}
-                                onOpenPreview={() => setOpenProject(project)}
+                                onOpenPreview={(thumbnail) => gallery.show(project, thumbnail)}
                             />
                         </div>
                     );
@@ -303,11 +312,13 @@ export function StickerCanvas() {
             </div>
         </div>
 
-            {openProject?.preview && (
+            {gallery.open?.item.preview && (
                 <ProjectDialog
-                    project={openProject}
-                    preview={openProject.preview}
-                    onClose={() => setOpenProject(null)}
+                    project={gallery.open.item}
+                    preview={gallery.open.item.preview}
+                    thumbs={gallery.open.thumbs}
+                    settled={gallery.open.settled}
+                    onClose={gallery.close}
                 />
             )}
         </>

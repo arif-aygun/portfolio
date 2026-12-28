@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowRight, Moon, Sun } from 'lucide-react';
 import type { Project } from '@/data/portfolio';
 import { ProjectDialog } from '@/components/landing/ProjectDialog';
+import { useGallery } from '@/components/landing/useGallery';
 import { useLandingTheme } from '@/components/landing/useLandingTheme';
 import type { Lang, Localized } from '@/lib/tailored/schema';
 import { STRINGS } from '@/lib/tailored/strings';
@@ -33,18 +34,19 @@ const CONTROL = 'flex h-11 min-w-11 items-center justify-center rounded-full bor
 
 export function TailoredPage({ defaultLang, intro, projectWork, featured, others }: TailoredPageProps) {
     const [lang, setLang] = useState(defaultLang);
-    const [openId, setOpenId] = useState<string | null>(null);
+    const gallery = useGallery<string>();
     const { theme, toggleTheme } = useLandingTheme();
 
     const strings = STRINGS[lang];
     const otherLang: Lang = lang === 'tr' ? 'en' : 'tr';
     const shown = featured.map(project => localizeProject(project, lang));
-    const openProject = shown.find(project => project.id === openId);
+    const openProject = shown.find(project => project.id === gallery.open?.item);
 
     return (
         <main
             lang={lang}
             data-theme={theme}
+            data-smooth-anchors
             className="min-h-[100dvh] bg-[var(--lp-bg)] text-[var(--lp-fg)] [overflow-wrap:anywhere] [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-[var(--lp-fg)]"
             style={GRID_BACKGROUND}
         >
@@ -79,7 +81,7 @@ export function TailoredPage({ defaultLang, intro, projectWork, featured, others
                                     project={project}
                                     lang={lang}
                                     work={projectWork?.[project.id]?.[lang]}
-                                    onOpenGallery={() => setOpenId(project.id)}
+                                    onOpenGallery={(thumbnail) => gallery.show(project.id, thumbnail)}
                                 />
                             ))}
                         </section>
@@ -89,7 +91,7 @@ export function TailoredPage({ defaultLang, intro, projectWork, featured, others
                         <ResumeSections lang={lang} />
 
                         <Link href="/" className="mt-6 inline-flex items-center gap-2 justify-self-start font-semibold underline underline-offset-4">
-                            {strings.fullPortfolio}
+                            {strings.personalSite}
                             <ArrowRight size={16} aria-hidden />
                         </Link>
                     </div>
@@ -97,7 +99,7 @@ export function TailoredPage({ defaultLang, intro, projectWork, featured, others
             </div>
 
             {openProject?.preview && (
-                <ProjectDialog project={openProject} preview={openProject.preview} lang={lang} onClose={() => setOpenId(null)} />
+                <ProjectDialog project={openProject} preview={openProject.preview} lang={lang} thumbs={gallery.open?.thumbs} settled={gallery.open?.settled} onClose={gallery.close} />
             )}
         </main>
     );
