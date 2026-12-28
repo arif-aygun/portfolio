@@ -12,7 +12,10 @@ export interface UiStrings {
     status: string;
     liveUrl: string;
     siteUrl: string;
+    videoUrl: string;
     demoUrl: string;
+    /** Name of the demo page when the product video has its own link. */
+    technicalDetails: string;
     downloadUrl: string;
     href: string;
     openGallery: string;
@@ -36,7 +39,9 @@ export const STRINGS: Record<Lang, UiStrings> = {
         status: 'Status',
         liveUrl: 'Visit live site',
         siteUrl: 'Product page',
+        videoUrl: 'Product video',
         demoUrl: 'Demo video & details',
+        technicalDetails: 'Technical details',
         downloadUrl: 'Download',
         href: 'Source code',
         openGallery: 'Open gallery',
@@ -57,7 +62,9 @@ export const STRINGS: Record<Lang, UiStrings> = {
         status: 'Durum',
         liveUrl: 'Siteyi aç',
         siteUrl: 'Ürün sayfası',
+        videoUrl: 'Tanıtım videosu',
         demoUrl: 'Demo videosu ve detaylar',
+        technicalDetails: 'Teknik detaylar',
         downloadUrl: 'İndir',
         href: 'Kaynak kod',
         openGallery: 'Galeriyi aç',

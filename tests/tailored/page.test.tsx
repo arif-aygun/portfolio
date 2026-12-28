@@ -77,7 +77,7 @@ test('a chosen project shows one sentence, the work done and its technologies; a
     expect(article('Crema App').getByText('Kahve videolarını adım adım tariflere dönüştüren mobil uygulama.')).toBeTruthy();
     expect(article('Crema App').getByText(/kapalı betaya çıkardım/)).toBeTruthy();
     expect(article('Crema App').getByText('React Native, Expo, Node.js, Express, Prisma')).toBeTruthy();
-    expect(article('Lanista').getByText('3 kişilik ekip · Backend · Şub – May 2026')).toBeTruthy();
+    expect(article('Lanista').getByText('3 kişilik ekip · Backend · Avalanche Build Games 2026 · Şub – May 2026')).toBeTruthy();
 });
 
 test('work written for the ad replaces the general one, in both languages', () => {

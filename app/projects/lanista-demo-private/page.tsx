@@ -19,8 +19,8 @@ export default function LanistaPrivateDemo() {
 
       <section className="w-full max-w-4xl aspect-video rounded-lg border border-gray-300 shadow-sm overflow-hidden mb-16">
         <iframe
-          src="https://www.youtube.com/embed/k3Q0BTswGS0"
-          title="Lanista Demo"
+          src="https://www.youtube.com/embed/rzbZJ3wIoM0"
+          title="Lanista product video"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
           className="w-full h-full"
