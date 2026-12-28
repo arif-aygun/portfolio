@@ -2,6 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
 import { ProjectFacts } from '@/components/tailored/ProjectFacts';
+import LanistaDemo from '@/app/projects/lanista-demo-private/page';
 import { StickerCanvas } from '@/components/landing/StickerCanvas';
 import { projects } from '@/data/portfolio';
 import { projectDetails } from '@/data/project-details';
@@ -38,4 +39,9 @@ describe('product video', () => {
 test('the home page card links the product video', () => {
     render(<StickerCanvas />);
     expect(screen.getByRole('link', { name: 'VIDEO' }).getAttribute('href')).toBe(VIDEO);
+});
+
+test('the Lanista demo page plays the same product video', () => {
+    render(<LanistaDemo />);
+    expect(screen.getByTitle('Lanista product video').getAttribute('src')).toBe(`https://www.youtube.com/embed/${VIDEO.split('/').pop()}`);
 });
