@@ -132,7 +132,7 @@ export const projectDetails: Record<string, ProjectDetails> = {
     },
     lanista: {
         team: true,
-        context: { tr: "3 kişilik ekip · Backend · Şub – May 2026", en: "Team of 3 · Backend · Feb – May 2026" },
+        context: { tr: "3 kişilik ekip · Backend · Avalanche Build Games 2026 · Şub – May 2026", en: "Team of 3 · Backend · Avalanche Build Games 2026 · Feb – May 2026" },
         problem: {
             tr: "Dövüşler hızlı oynanmalı, sonuçları ise sonradan değiştirilememeli.",
             en: "Fights have to run fast, yet nobody should be able to change the results afterwards.",

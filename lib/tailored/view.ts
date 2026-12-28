@@ -13,7 +13,7 @@ export interface ProjectLink {
     href: string;
 }
 
-const LINK_FIELDS = ['liveUrl', 'siteUrl', 'demoUrl', 'downloadUrl', 'href'] as const;
+const LINK_FIELDS = ['liveUrl', 'siteUrl', 'videoUrl', 'demoUrl', 'downloadUrl', 'href'] as const;
 
 /** Splits the site's projects for a page; `null` when none of the chosen ones exist any more. */
 export function selectProjects(projectIds: readonly string[]): ProjectSelection | null {
@@ -52,6 +52,8 @@ export function localizeProfile(lang: Lang): { name: string; role: string; bio: 
 export function projectLinks(project: Project, lang: Lang): ProjectLink[] {
     return LINK_FIELDS.flatMap(field => {
         const href = project[field];
-        return href ? [{ label: STRINGS[lang][field], href }] : [];
+        if (!href) return [];
+        const name = field === 'demoUrl' && project.videoUrl ? 'technicalDetails' : field;
+        return [{ label: STRINGS[lang][name], href }];
     });
 }

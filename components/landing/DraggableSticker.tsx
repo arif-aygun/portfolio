@@ -135,16 +135,29 @@ export function DraggableSticker({
                             <span className={`text-[9px] font-bold ${style.accent} opacity-50 hover:opacity-100 transition-opacity`}>LIVE</span>
                         </a>
                     )}
+                    {project.videoUrl && (
+                        <a
+                            href={project.videoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="pointer-events-auto flex items-center gap-1"
+                            onClick={(e) => e.stopPropagation()}
+                            title="Product video"
+                        >
+                            <Play size={10} className={`${style.accent} opacity-50 hover:opacity-100 transition-opacity`} />
+                            <span className={`text-[9px] font-bold ${style.accent} opacity-50 hover:opacity-100 transition-opacity`}>VIDEO</span>
+                        </a>
+                    )}
                     {project.demoUrl && (
                         <a
                             href={project.demoUrl}
                             target="_blank"
                             className="pointer-events-auto flex items-center gap-1"
                             onClick={(e) => e.stopPropagation()}
-                            title="Demo video and technical details"
+                            title={project.videoUrl ? 'Technical details' : 'Demo video and technical details'}
                         >
-                            <Play size={10} className={`${style.accent} opacity-50 hover:opacity-100 transition-opacity`} />
-                            <span className={`text-[9px] font-bold ${style.accent} opacity-50 hover:opacity-100 transition-opacity`}>DEMO</span>
+                            {!project.videoUrl && <Play size={10} className={`${style.accent} opacity-50 hover:opacity-100 transition-opacity`} />}
+                            <span className={`text-[9px] font-bold ${style.accent} opacity-50 hover:opacity-100 transition-opacity`}>{project.videoUrl ? 'DETAILS' : 'DEMO'}</span>
                         </a>
                     )}
                     {project.downloadUrl && (

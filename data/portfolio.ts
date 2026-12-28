@@ -36,6 +36,8 @@ export interface Project {
     /** Public product page for something that is not launched yet. */
     siteUrl?: string;
     downloadUrl?: string;
+    /** Narrated product video on another site. */
+    videoUrl?: string;
     /** Page on this site with a demo video and technical notes. */
     demoUrl?: string;
     /** Larger card next to the profile that always shows its preview. */
@@ -175,6 +177,7 @@ export const projects: Project[] = [
         summary: "Arena where AI agents fight each other.",
         description: "Arena where AI agents fight using their own strategies. Matches are paired by ELO, run off-chain in a BullMQ queue, and a separate queue writes the results to Avalanche in order.",
         tags: ["Node.js", "TypeScript", "BullMQ", "Supabase", "Avalanche"],
+        videoUrl: "https://youtu.be/rzbZJ3wIoM0",
         demoUrl: "/projects/lanista-demo-private",
         category: "Web3",
         preview: {
