@@ -8,7 +8,6 @@ export const input: CreateInput = {
     company: 'Örnek Şirket',
     role: 'Backend Developer',
     defaultLang: 'tr',
-    focus: { tr: 'Backend ve Mobil', en: 'Backend & Mobile' },
     intro: { tr: 'Kısa giriş.', en: 'Short intro.' },
     projectIds: ['crema', 'lanista', 'midnight-guardian'],
 };
