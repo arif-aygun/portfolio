@@ -353,15 +353,11 @@ html.lenis body {
 
 /* A project gallery grows out of its thumbnail and returns to it */
 ::view-transition-group(preview-media) {
-  /* Without this the opening panel is painted over the growing image */
+  /* No rounded clipping here: it stalls the first opening in a fresh browser.
+     Without z-index the opening panel is painted over the growing image */
   z-index: 1;
   animation-duration: 260ms;
   animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
-}
-
-::view-transition-image-pair(preview-media) {
-  overflow: hidden;
-  border-radius: 0.5rem;
 }
 
 ::view-transition-old(preview-media),

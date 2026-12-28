@@ -16,10 +16,13 @@ test('small movements add up, and stop counting after a pause', () => {
     expect([other(20, 0), other(20, 900)]).toEqual([0, 0]);
 });
 
-test('a wheel that keeps turning can keep stepping, fading inertia does not', () => {
-    const step = createWheelStepper({ repeatMs: 300 });
-    expect([0, 100, 200, 300].map(t => step(100, t))).toEqual([1, 0, 0, 1]);
-    const inertia = createWheelStepper({ repeatMs: 300 });
-    inertia(100, 0);
-    expect([100, 200, 300, 400].map(t => inertia(12, t))).toEqual([0, 0, 0, 0]);
+test('a repeating stepper keeps stepping while the wheel turns, however fine its movements are', () => {
+    const count = (delta: number, everyMs: number, events: number) => {
+        const step = createWheelStepper({ repeat: { ms: 150, px: 100 } });
+        return Array.from({ length: events }, (_, i) => step(delta, i * everyMs)).filter(Boolean).length;
+    };
+    expect(count(100, 100, 5)).toBe(3);
+    expect(count(100, 40, 5)).toBe(2);
+    expect(count(12, 16, 40)).toBeGreaterThanOrEqual(3);
+    expect(count(2, 16, 40)).toBe(1);
 });

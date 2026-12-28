@@ -5,12 +5,19 @@ const DRAG_START_PX = 4;
 const FLICK_PX_PER_MS = 0.4;
 const COAST_MS = 200;
 
+const WHEEL_REPEAT = { ms: 150, px: 100 };
+const LINE_PX = 33;
+/** How long a smooth scroll can still be under way. */
+const MOVING_MS = 600;
+/** Wheel events this close together belong to one turn, which keeps to the strip even at its end. */
+const SAME_TURN_MS = 400;
+
 const maxScroll = (track: HTMLElement) => track.scrollWidth - track.clientWidth;
 
-/** Scroll positions at which each image starts. */
+/** Scroll positions to stop at, one per image. The last images can share the end of the strip. */
 const stops = (track: HTMLElement) => {
     const origin = track.getBoundingClientRect().left - track.scrollLeft;
-    return [...track.children].map(child => Math.min(child.getBoundingClientRect().left - origin, maxScroll(track)));
+    return [...new Set([...track.children].map(child => Math.min(child.getBoundingClientRect().left - origin, maxScroll(track))))];
 };
 
 const nearest = (positions: number[], left: number) =>
@@ -68,35 +75,73 @@ function addMouseDrag(track: HTMLElement) {
     };
 }
 
-/** Image strip that also moves with the mouse wheel, by dragging, and with `scroll(1 | -1)`. */
-export function useImageStrip(stepFraction: number) {
-    const ref = useRef<HTMLDivElement>(null);
+/** Goes image by image. While the strip is moving, the next step counts from where it is heading. */
+function createImageStepper(track: HTMLElement) {
+    let heading: { index: number; time: number } | null = null;
 
-    const scroll = (direction: 1 | -1) => {
-        const track = ref.current;
-        track?.scrollBy({ left: direction * track.clientWidth * stepFraction });
+    return {
+        /** Returns false when there is no further image. */
+        step(direction: 1 | -1, time: number) {
+            const positions = stops(track);
+            const from = heading && time - heading.time < MOVING_MS ? heading.index : nearest(positions, track.scrollLeft);
+            const index = from + direction;
+            if (index < 0 || index >= positions.length) return false;
+            heading = { index, time };
+            track.scrollTo({ left: positions[index] });
+            return true;
+        },
+        forget() { heading = null; },
     };
+}
+
+/** Vertical turning of the wheel, or sideways with Shift. Other sideways scrolling is left to the browser. */
+function wheelDelta(e: WheelEvent) {
+    const lineHeight = e.deltaMode === WheelEvent.DOM_DELTA_LINE ? LINE_PX : 1;
+    if (e.ctrlKey) return 0;
+    if (Math.abs(e.deltaY) >= Math.abs(e.deltaX)) return e.deltaY * lineHeight;
+    return e.shiftKey ? e.deltaX * lineHeight : 0;
+}
+
+function addWheel(track: HTMLElement, images: ReturnType<typeof createImageStepper>) {
+    const step = createWheelStepper({ repeat: WHEEL_REPEAT });
+    let lastTurn = -Infinity;
+
+    const onWheel = (e: WheelEvent) => {
+        const delta = wheelDelta(e);
+        if (!delta) return;
+        const atEnd = delta > 0 ? track.scrollLeft >= maxScroll(track) - 2 : track.scrollLeft <= 2;
+        if (atEnd && e.timeStamp - lastTurn > SAME_TURN_MS) return;
+        lastTurn = e.timeStamp;
+        e.preventDefault();
+        const direction = step(delta, e.timeStamp);
+        if (direction) images.step(direction, e.timeStamp);
+    };
+
+    track.addEventListener('wheel', onWheel, { passive: false });
+    return () => track.removeEventListener('wheel', onWheel);
+}
+
+/** Image strip that also moves with the mouse wheel, by dragging, and with `scroll(1 | -1)`. */
+export function useImageStrip() {
+    const ref = useRef<HTMLDivElement>(null);
+    const stepper = useRef<ReturnType<typeof createImageStepper> | null>(null);
 
     useEffect(() => {
         const track = ref.current;
         if (!track) return;
-        const step = createWheelStepper({ repeatMs: 300 });
-        const onWheel = (e: WheelEvent) => {
-            // Sideways wheels and trackpads already scroll the strip.
-            if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.ctrlKey) return;
-            const atEnd = e.deltaY > 0 ? track.scrollLeft >= maxScroll(track) - 2 : track.scrollLeft <= 2;
-            if (atEnd) return;
-            e.preventDefault();
-            const direction = step(e.deltaY, e.timeStamp);
-            if (direction) track.scrollBy({ left: direction * track.clientWidth * stepFraction });
-        };
-        track.addEventListener('wheel', onWheel, { passive: false });
+        const images = createImageStepper(track);
+        stepper.current = images;
+        const removeWheel = addWheel(track, images);
         const removeDrag = addMouseDrag(track);
+        track.addEventListener('pointerdown', images.forget);
         return () => {
-            track.removeEventListener('wheel', onWheel);
+            removeWheel();
             removeDrag();
+            track.removeEventListener('pointerdown', images.forget);
         };
-    }, [stepFraction]);
+    }, []);
+
+    const scroll = (direction: 1 | -1) => { stepper.current?.step(direction, performance.now()); };
 
     return { ref, scroll };
 }

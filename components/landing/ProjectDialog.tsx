@@ -27,7 +27,7 @@ const ICON_BUTTON = 'rounded-full border border-[var(--glass-border)] bg-[var(--
 export function ProjectDialog({ project, preview, onClose, thumbs = [], settled = true, lang = 'en' }: ProjectDialogProps) {
     const dialogRef = useRef<HTMLDialogElement>(null);
     const isPhone = preview.kind === 'phone';
-    const { ref: trackRef, scroll: scrollTrack } = useImageStrip(isPhone ? 0.6 : 1);
+    const { ref: trackRef, scroll: scrollTrack } = useImageStrip();
 
     useLayoutEffect(() => {
         const dialog = dialogRef.current;
