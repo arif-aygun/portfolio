@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, renderHook, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { projects } from '@/data/portfolio';
 import { getProjectStyle } from '@/components/landing/projectStyles';
 import { ProjectDialog } from '@/components/landing/ProjectDialog';
+import { useGallery } from '@/components/landing/useGallery';
 import { useLandingTheme } from '@/components/landing/useLandingTheme';
 
 const crema = projects.find(p => p.id === 'crema')!;
@@ -59,4 +60,51 @@ test('the project dialog can be Turkish', () => {
     expect(screen.getByText('Ürün sayfası')).toBeTruthy();
     expect(screen.getByText(/^Durum: /)).toBeTruthy();
     expect(screen.getByLabelText('Sonraki görsel')).toBeTruthy();
+});
+
+test('the wheel moves the gallery and is left alone at its end', () => {
+    render(<ProjectDialog project={crema} preview={crema.preview!} onClose={() => {}} />);
+    const track = screen.getByRole('group', { name: 'Crema App', hidden: true });
+    Object.defineProperties(track, { clientWidth: { value: 500 }, scrollWidth: { value: 1500 } });
+    const scrollBy = vi.fn();
+    track.scrollBy = scrollBy;
+    expect(fireEvent.wheel(track, { deltaY: 100 })).toBe(false);
+    expect(scrollBy.mock.calls[0][0].left).toBeGreaterThan(0);
+    track.scrollLeft = 1000;
+    expect(fireEvent.wheel(track, { deltaY: 100 })).toBe(true);
+});
+
+test('Escape closes through onClose, so the closing animation can run', () => {
+    const onClose = vi.fn();
+    render(<ProjectDialog project={crema} preview={crema.preview!} onClose={onClose} />);
+    expect(fireEvent(screen.getByRole('dialog', { hidden: true }), new Event('cancel', { cancelable: true }))).toBe(false);
+    expect(onClose).toHaveBeenCalledTimes(1);
+});
+
+test('the large images wait until the opening animation has finished', async () => {
+    let finish = () => {};
+    const finished = new Promise<void>(resolve => { finish = resolve; });
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    document.startViewTransition = ((update: () => void) => {
+        update();
+        return { ready: Promise.resolve(), finished };
+    }) as unknown as typeof document.startViewTransition;
+    try {
+        const { result } = renderHook(() => useGallery<string>());
+        act(() => result.current.show('crema', document.createElement('button')));
+        expect(result.current.open).toMatchObject({ item: 'crema', settled: false });
+        await act(async () => finish());
+        expect(result.current.open).toMatchObject({ item: 'crema', settled: true });
+    } finally {
+        Reflect.deleteProperty(document, 'startViewTransition');
+        vi.unstubAllGlobals();
+    }
+});
+
+test('the gallery shows placeholders instead of images while it is still opening', () => {
+    const dialog = (settled: boolean) => <ProjectDialog project={crema} preview={crema.preview!} onClose={() => {}} settled={settled} />;
+    const { container, rerender } = render(dialog(false));
+    expect(container.querySelectorAll('img')).toHaveLength(0);
+    rerender(dialog(true));
+    expect(container.querySelectorAll('img')).toHaveLength(crema.preview!.images.length);
 });

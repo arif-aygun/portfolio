@@ -15,7 +15,7 @@ interface DraggableStickerProps {
     initialRotate: number;
     zIndex: number;
     onFocus: () => void;
-    onOpenPreview: () => void;
+    onOpenPreview: (thumbnail: HTMLElement) => void;
 }
 
 // Snappy expand/collapse. Ease-out on open so it arrives quickly, ease-in on
@@ -62,7 +62,7 @@ export function DraggableSticker({
                 if (!isExpanded) return;
                 e.stopPropagation();
                 onFocus();
-                if (!isDragging.current) onOpenPreview();
+                if (!isDragging.current) onOpenPreview(e.currentTarget);
             }}
         >
             <PreviewThumb preview={project.preview} />

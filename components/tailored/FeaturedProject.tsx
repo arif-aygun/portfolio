@@ -13,7 +13,7 @@ interface FeaturedProjectProps {
     lang: Lang;
     /** Written for the job ad; the general list is shown without it. */
     work?: string[];
-    onOpenGallery: () => void;
+    onOpenGallery: (thumbnail: HTMLElement) => void;
 }
 
 export function FeaturedProject({ project, lang, work, onOpenGallery }: FeaturedProjectProps) {
@@ -27,7 +27,7 @@ export function FeaturedProject({ project, lang, work, onOpenGallery }: Featured
             {project.preview && (
                 <button
                     type="button"
-                    onClick={onOpenGallery}
+                    onClick={(e) => onOpenGallery(e.currentTarget)}
                     aria-label={`${strings.openGallery}: ${project.title}`}
                     className="relative float-right mb-2 ml-4 block w-20 cursor-zoom-in rounded-lg sm:w-[140px]"
                 >

@@ -5,6 +5,7 @@ import { DraggableSticker } from './DraggableSticker';
 import { ProfileCard } from './ProfileStack';
 import { ProjectDialog } from './ProjectDialog';
 import { generateSlots, getLayoutMode, orderProjects, PROFILE_HALF_H, type LayoutMode, type Slot } from './stickerLayout';
+import { useGallery } from './useGallery';
 import { projects, type Project } from '@/data/portfolio';
 
 const orderedProjects = orderProjects(projects);
@@ -12,7 +13,7 @@ const orderedProjects = orderProjects(projects);
 export function StickerCanvas() {
     const [stickerZIndexes, setStickerZIndexes] = useState<number[]>(new Array(projects.length).fill(20));
     const [layout, setLayout] = useState<{ mode: LayoutMode; slots: Slot[] } | null>(null);
-    const [openProject, setOpenProject] = useState<Project | null>(null);
+    const gallery = useGallery<Project>();
     const [hasInteracted, setHasInteracted] = useState(false);
 
     const [scale, setScale] = useState(1);
@@ -284,7 +285,7 @@ export function StickerCanvas() {
                                 initialRotate={slot.r}
                                 zIndex={stickerZIndexes[index]}
                                 onFocus={() => bringToFront(index)}
-                                onOpenPreview={() => setOpenProject(project)}
+                                onOpenPreview={(thumbnail) => gallery.show(project, thumbnail)}
                             />
                         </div>
                     );
@@ -303,11 +304,13 @@ export function StickerCanvas() {
             </div>
         </div>
 
-            {openProject?.preview && (
+            {gallery.open?.item.preview && (
                 <ProjectDialog
-                    project={openProject}
-                    preview={openProject.preview}
-                    onClose={() => setOpenProject(null)}
+                    project={gallery.open.item}
+                    preview={gallery.open.item.preview}
+                    thumbs={gallery.open.thumbs}
+                    settled={gallery.open.settled}
+                    onClose={gallery.close}
                 />
             )}
         </>
