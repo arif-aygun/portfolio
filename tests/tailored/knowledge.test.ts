@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import * as blob from '@vercel/blob';
-import { readKnowledge, saveKnowledge } from '@/lib/tailored/knowledge';
+import { projects } from '@/data/portfolio';
+import { readKnowledge as read, saveKnowledge as save } from '@/lib/tailored/knowledge';
+import type { SaveKnowledgeInput } from '@/lib/tailored/schema';
 import { ApplicationError } from '@/lib/tailored/service';
 import {
     createBlobKnowledgeStore, createFileKnowledgeStore, createFileStore, type KnowledgeStore,
@@ -8,6 +10,10 @@ import {
 import { tempDir } from './fixtures';
 
 vi.mock('@vercel/blob', () => ({ put: vi.fn(), get: vi.fn(), del: vi.fn(), list: vi.fn() }));
+
+const IDS = projects.map(project => project.id);
+const readKnowledge = (from: KnowledgeStore, ids: string[]) => read(from, ids, IDS);
+const saveKnowledge = (to: KnowledgeStore, values: SaveKnowledgeInput) => save(to, values, IDS);
 
 let dir: string;
 let store: KnowledgeStore;

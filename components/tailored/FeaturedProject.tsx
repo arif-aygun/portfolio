@@ -1,15 +1,14 @@
 import { Maximize2 } from 'lucide-react';
-import type { Project } from '@/data/portfolio';
-import { projectDetails } from '@/data/project-details';
 import { PreviewThumb } from '@/components/landing/PreviewThumb';
 import { getProjectStyle } from '@/components/landing/projectStyles';
+import type { CatalogProject } from '@/lib/tailored/catalog';
 import type { Lang } from '@/lib/tailored/schema';
 import { STRINGS } from '@/lib/tailored/strings';
 import { ProjectFacts } from './ProjectFacts';
 import { WorkList } from './WorkList';
 
 interface FeaturedProjectProps {
-    project: Project;
+    project: CatalogProject;
     lang: Lang;
     /** Written for the job ad; the general list is shown without it. */
     work?: string[];
@@ -19,7 +18,7 @@ interface FeaturedProjectProps {
 export function FeaturedProject({ project, lang, work, onOpenGallery }: FeaturedProjectProps) {
     const { accent } = getProjectStyle(project.category);
     const strings = STRINGS[lang];
-    const details = projectDetails[project.id];
+    const { details } = project;
     const context = [details.context?.[lang], project.status].filter(Boolean).join(' · ');
 
     return (

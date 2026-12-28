@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { TailoredPage } from '@/components/tailored/TailoredPage';
+import { visibleProjects } from '@/lib/tailored/catalog';
+import { loadCatalog } from '@/lib/tailored/catalog-service';
 import type { Application } from '@/lib/tailored/schema';
 import { readApplication } from '@/lib/tailored/service';
 import { normalizeSlug } from '@/lib/tailored/slug';
-import { getStore } from '@/lib/tailored/store';
+import { getCatalogStore, getStore } from '@/lib/tailored/store';
 import { selectProjects } from '@/lib/tailored/view';
 
 // Read on every visit, so an update shows at once.
@@ -34,8 +36,8 @@ async function loadPage(param: string) {
     const slug = readSlug(param);
     if (!slug) return null;
     try {
-        const app = await readApplication(getStore(), slug);
-        const selection = app && selectProjects(app.projectIds);
+        const [app, catalog] = await Promise.all([readApplication(getStore(), slug), loadCatalog(getCatalogStore())]);
+        const selection = app && selectProjects(app.projectIds, visibleProjects(catalog));
         return selection && { defaultLang: app.defaultLang, intro: app.intro, projectWork: workFor(app), ...selection };
     } catch (error) {
         console.error(`Could not load application page ${slug}:`, error);

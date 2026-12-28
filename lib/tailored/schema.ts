@@ -1,11 +1,9 @@
 import { z } from 'zod';
+import { localized, text } from './fields';
 
 export const LANGS = ['tr', 'en'] as const;
 export type Lang = (typeof LANGS)[number];
 export type Localized = Record<Lang, string>;
-
-const text = (max: number) => z.string().trim().min(1).max(max);
-const localized = (max: number) => z.strictObject({ tr: text(max), en: text(max) });
 
 const workItems = z.array(text(180)).min(1).max(3);
 

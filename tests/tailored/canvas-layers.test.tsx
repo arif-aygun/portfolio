@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test } from 'vitest';
+import { projects } from '@/data/portfolio';
 import { StickerCanvas } from '@/components/landing/StickerCanvas';
 
-beforeEach(() => { render(<StickerCanvas />); });
+beforeEach(() => { render(<StickerCanvas projects={projects} />); });
 afterEach(cleanup);
 
 const card = (title: string) => screen.getByRole('heading', { name: title }).closest<HTMLElement>('[data-interactive]')!;

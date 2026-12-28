@@ -101,6 +101,9 @@ Giriş cümlesinde ve ilana göre yazılan maddelerde `**kalın**` ve `*italik*`
 | `delete_application` | Sayfayı siler, link ana sayfayı açar |
 | `get_project_knowledge` | Projelerin özel bilgilerini okur |
 | `save_project_knowledge` | Bir projenin bilgisini baştan yazar |
+| `add_project` | Siteye yeni proje ekler |
+| `update_project` | Konektörden eklenen bir projeyi değiştirir |
+| `set_project_visibility` | Bir projeyi her yerden gizler ya da geri gösterir |
 
 ### Proje bilgileri
 
@@ -109,6 +112,17 @@ Claude'un ilana göre metin yazarken kullandığı ayrıntılar repoda değil, p
 Bir projeye yenilik eklediğinde Claude'a şunu yazman yeterli, deploy gerekmez:
 
 > Crema'nın proje bilgisine şunu ekle: ...
+
+### Yeni proje ekleme
+
+> Yeni bir proje yaptım, portfolyoma ekle.
+
+Claude eksikleri sorar, iki dilde metinleri gösterir ve onaydan sonra kaydeder. Deploy gerekmez. Proje, sen ana sayfayı istemezsen yalnızca başvuru sayfalarında görünür. Ana sayfada en fazla 14 kart olur (`HOME_LIMIT`), doluysa önce birini gizlemek gerekir.
+
+- Eklenen ve gizlenen projeler private Blob deposunda `catalog/projects.json` içindedir. `data/` altındaki projelerin metinleri yalnızca kodda değişir, ama onlar da gizlenebilir.
+- Gizlenen proje, daha önce gönderilmiş başvuru sayfalarından da kalkar. Silinmez, geri gösterilebilir.
+- Depo okunamazsa başvuru sayfaları yalnızca koddaki projelerle açılır. Ana sayfa son iyi halini korur.
+- Görsel eklemek için projeyi aynı `id` ile `data/` dosyalarına taşı. Koddaki kayıt depodakinin yerine geçer.
 
 ### Kurulum
 

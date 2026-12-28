@@ -37,7 +37,7 @@ describe('product video', () => {
 });
 
 test('the home page card links the product video', () => {
-    render(<StickerCanvas />);
+    render(<StickerCanvas projects={projects} />);
     expect(screen.getByRole('link', { name: 'VIDEO' }).getAttribute('href')).toBe(VIDEO);
 });
 
