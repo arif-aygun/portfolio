@@ -36,7 +36,7 @@ async function loadPage(param: string) {
     try {
         const app = await readApplication(getStore(), slug);
         const selection = app && selectProjects(app.projectIds);
-        return selection && { defaultLang: app.defaultLang, focus: app.focus, intro: app.intro, projectWork: workFor(app), ...selection };
+        return selection && { defaultLang: app.defaultLang, intro: app.intro, projectWork: workFor(app), ...selection };
     } catch (error) {
         console.error(`Could not load application page ${slug}:`, error);
         return null;

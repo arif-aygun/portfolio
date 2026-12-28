@@ -10,13 +10,13 @@ import type { Lang, Localized } from '@/lib/tailored/schema';
 import { STRINGS } from '@/lib/tailored/strings';
 import { localizeProfile, localizeProject } from '@/lib/tailored/view';
 import { FeaturedProject } from './FeaturedProject';
+import { FormattedText } from './FormattedText';
 import { OtherProjects } from './OtherProjects';
 import { ProfilePanel } from './ProfilePanel';
 import { ResumeSections } from './ResumeSections';
 
 interface TailoredPageProps {
     defaultLang: Lang;
-    focus: Localized;
     intro: Localized;
     /** Written for the job ad, by project id. The general list is used where one is missing. */
     projectWork?: Partial<Record<string, Record<Lang, string[]>>>;
@@ -31,7 +31,7 @@ const GRID_BACKGROUND = {
 
 const CONTROL = 'flex h-11 min-w-11 items-center justify-center rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg)] px-3 text-[var(--lp-fg)] transition-colors hover:bg-[var(--glass-hover)]';
 
-export function TailoredPage({ defaultLang, focus, intro, projectWork, featured, others }: TailoredPageProps) {
+export function TailoredPage({ defaultLang, intro, projectWork, featured, others }: TailoredPageProps) {
     const [lang, setLang] = useState(defaultLang);
     const [openId, setOpenId] = useState<string | null>(null);
     const { theme, toggleTheme } = useLandingTheme();
@@ -69,10 +69,7 @@ export function TailoredPage({ defaultLang, focus, intro, projectWork, featured,
 
                     {/* Covers the grid lines so they do not run through the text. */}
                     <div className="-mx-4 grid min-w-0 gap-6 bg-[var(--lp-bg)] px-4 sm:mx-0 sm:px-0 lg:-mx-6 lg:-mt-4 lg:px-6 lg:pb-6 lg:pt-4">
-                        <div className="mb-2 max-w-[60ch]">
-                            <p className="font-space-grotesk text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{focus[lang]}</p>
-                            <p className="mt-3 text-lg leading-relaxed">{intro[lang]}</p>
-                        </div>
+                        <p className="mb-2 max-w-[60ch] text-pretty text-xl leading-relaxed"><FormattedText text={intro[lang]} /></p>
 
                         <section id="projects" className="min-w-0 scroll-mt-8">
                             <h2 className="mb-5 font-space-grotesk text-2xl font-bold">{strings.projects}</h2>

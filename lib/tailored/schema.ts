@@ -16,8 +16,7 @@ const fields = {
     company: text(80).describe('Company name. Only used for the address and your own list.'),
     role: text(120).optional().describe('Position applied for, if known.'),
     defaultLang: z.enum(LANGS).describe('Language the page opens in: the language of the job ad.'),
-    focus: localized(40).describe('Short focus shown at the top, such as "Backend & Mobile".'),
-    intro: localized(320).describe('1-2 plain text sentences in each language.'),
+    intro: localized(320).describe('Short greeting at the top of the page: 1-2 plain text sentences in each language.'),
     projectIds: z.array(z.string().min(1))
         .min(MIN_PROJECTS)
         .max(MAX_PROJECTS)
@@ -33,6 +32,8 @@ export const createInputSchema = z.strictObject(fields);
 export const updateInputSchema = z.strictObject(fields).partial().extend({ slug });
 export const applicationSchema = z.strictObject({
     ...fields,
+    /** Heading above the intro in earlier pages. Read, no longer written or shown. */
+    focus: localized(40).optional(),
     /** Earlier form of projectWork: one text per project. Read, no longer written. */
     projectTexts: z.record(z.string(), localized(320)).optional(),
     version: z.literal(1),

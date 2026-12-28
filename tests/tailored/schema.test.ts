@@ -5,7 +5,6 @@ const valid = {
     company: 'Örnek Şirket',
     role: 'Backend Developer',
     defaultLang: 'tr',
-    focus: { tr: 'Backend ve Mobil', en: 'Backend & Mobile' },
     intro: { tr: 'Kısa giriş.', en: 'Short intro.' },
     projectIds: ['crema', 'lanista', 'midnight-guardian'],
 };
@@ -16,7 +15,6 @@ test('accepts a complete input and one at the limits', () => {
         ...valid,
         company: 'c'.repeat(80),
         role: 'r'.repeat(120),
-        focus: { tr: 'f'.repeat(40), en: 'f'.repeat(40) },
         intro: { tr: 'i'.repeat(320), en: 'i'.repeat(320) },
         projectIds: ['a', 'b', 'c', 'd', 'e'],
     }).success).toBe(true);
@@ -30,7 +28,7 @@ test.each([
     ['blank company', { company: '  ' }],
     ['long company', { company: 'c'.repeat(81) }],
     ['long role', { role: 'r'.repeat(121) }],
-    ['long focus', { focus: { tr: 'f'.repeat(41), en: 'x' } }],
+    ['a focus heading', { focus: { tr: 'x', en: 'x' } }],
     ['long intro', { intro: { tr: 'x', en: 'i'.repeat(321) } }],
     ['intro in one language', { intro: { en: 'x' } }],
     ['unsupported language', { defaultLang: 'de' }],
@@ -52,6 +50,7 @@ test('a stored application needs version 1, slug and ISO dates', () => {
     const now = '2026-12-26T10:00:00.000Z';
     const app = { ...valid, version: 1, slug: 'ornek-sirket-k7d2mx', createdAt: now, updatedAt: now };
     expect(applicationSchema.safeParse(app).success).toBe(true);
+    expect(applicationSchema.safeParse({ ...app, focus: { tr: 'Eski odak', en: 'Old focus' } }).success).toBe(true);
     expect(applicationSchema.safeParse({ ...app, version: 2 }).success).toBe(false);
     expect(applicationSchema.safeParse({ ...app, createdAt: 'yesterday' }).success).toBe(false);
 });

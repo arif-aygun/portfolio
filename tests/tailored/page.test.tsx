@@ -17,7 +17,6 @@ vi.mock('@/lib/tailored/store', () => ({ getStore: vi.fn() }));
 
 const props = {
     defaultLang: 'tr' as const,
-    focus: { tr: 'Backend ve Mobil', en: 'Backend & Mobile' },
     intro: { tr: 'Türkçe giriş.', en: 'English intro.' },
     ...selectProjects(['lanista', 'crema', 'midnight-guardian'])!,
 };
@@ -38,7 +37,7 @@ const article = (name: string) => within(screen.getByRole('heading', { level: 3,
 test('opens in the language of the application', () => {
     render(<TailoredPage {...props} />);
     expect(screen.getByRole('main').lang).toBe('tr');
-    expect(screen.getByText('Backend ve Mobil')).toBeTruthy();
+    expect(screen.getByText('Türkçe giriş.')).toBeTruthy();
     expect(screen.getByText('Türkçe giriş.')).toBeTruthy();
     expect(screen.queryByText('English intro.')).toBeNull();
     expect(headings(2)).toEqual(['Projeler', 'Diğer projeler', 'Deneyim', 'Beceriler', 'Eğitim']);
@@ -109,6 +108,12 @@ test('saved texts are shown as plain text', () => {
     expect(screen.getByText('<b>kalın</b>')).toBeTruthy();
 });
 
+test('the greeting and the work written for the ad can have bold words', () => {
+    render(<TailoredPage {...props} intro={{ tr: 'Merhaba **Örnek** ekibi', en: 'x' }} projectWork={{ crema: { tr: ['**Backend** yazdım.'], en: ['x'] } }} />);
+    expect(screen.getByText('Örnek').tagName).toBe('STRONG');
+    expect(article('Crema App').getByText('Backend').tagName).toBe('STRONG');
+});
+
 test('only projects with screenshots have a gallery, in the chosen language', () => {
     render(<TailoredPage {...props} />);
     const buttons = screen.getAllByRole('button', { name: /Galeriyi aç/ });
@@ -141,6 +146,13 @@ test('the server HTML already contains the content', () => {
 
 const useStore = (get: ApplicationStore['get']) => vi.mocked(getStore).mockReturnValue({ get } as ApplicationStore);
 const open = (slug: string) => ForPage({ params: Promise.resolve({ slug }) });
+
+test('a focus heading saved earlier is not shown', async () => {
+    useStore(async () => ({ ...application, focus: { tr: 'Eski odak', en: 'Old focus' } }));
+    render(await open(application.slug));
+    expect(screen.getByText('Kısa giriş.')).toBeTruthy();
+    expect(screen.queryByText('Eski odak')).toBeNull();
+});
 
 test('shows a saved application', async () => {
     useStore(async () => application);
