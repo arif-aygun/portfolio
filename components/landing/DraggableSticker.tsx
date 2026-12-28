@@ -13,8 +13,6 @@ interface DraggableStickerProps {
     initialX: number;
     initialY: number;
     initialRotate: number;
-    zIndex: number;
-    onFocus: () => void;
     onOpenPreview: (thumbnail: HTMLElement) => void;
 }
 
@@ -41,8 +39,6 @@ export function DraggableSticker({
     initialX,
     initialY,
     initialRotate,
-    zIndex,
-    onFocus,
     onOpenPreview
 }: DraggableStickerProps) {
     const [isExpanded, setIsExpanded] = useState(false);
@@ -61,7 +57,6 @@ export function DraggableSticker({
             onClick={(e) => {
                 if (!isExpanded) return;
                 e.stopPropagation();
-                onFocus();
                 if (!isDragging.current) onOpenPreview(e.currentTarget);
             }}
         >
@@ -91,7 +86,6 @@ export function DraggableSticker({
                 x,
                 y,
                 touchAction: 'none',
-                zIndex,
                 boxShadow: 'var(--sticker-shadow)'
             }}
             initial={{
@@ -109,7 +103,6 @@ export function DraggableSticker({
             whileHover={{ scale: isExpanded ? (project.preview ? 1.02 : 1.12) : 1.04, cursor: 'grab' }}
             whileDrag={{ scale: 1.08, cursor: 'grabbing', userSelect: 'none' }}
             onClick={() => {
-                onFocus();
                 if (!isDragging.current) {
                     setIsExpanded(!isExpanded);
                 }
